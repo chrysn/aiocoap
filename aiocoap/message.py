@@ -69,7 +69,7 @@ class Message:
       ``unresolved_remote``, or by the stack by echoing the incoming
       request's. Follows the :class:`.interfaces.EndpointAddress` interface.
       Non-roundtrippable.
-    * :attr:`direction`: A :cls:`.Direction` that distinguishes parsed from
+    * :attr:`direction`: A :class:`.Direction` that distinguishes parsed from
        to-be-serialized messages, and thus sets the meaning of the remote on
        whether it is "from" there (incoming) or "to" there (outgoing).
        Managed by the parsers (everything that is not a parsing result defaults
