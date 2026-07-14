@@ -58,9 +58,11 @@ class IncompleteException(ConstructionRenderableError):
 
 
 class Block1Spool:
-    def __init__(self):
+    def __init__(self, limit=10):
         # FIXME: introduce an actual parameter here
-        self._assemblies = TimeoutDict(numbers.TransportTuning().MAX_TRANSMIT_WAIT, 100)
+        self._assemblies = TimeoutDict(
+            numbers.TransportTuning().MAX_TRANSMIT_WAIT, limit
+        )
 
     def feed_and_take(self, req: Message) -> Message:
         """Assemble the request into the spool. This either produces a
@@ -100,9 +102,11 @@ class Block2Cache:
     and serve chunks.
     """
 
-    def __init__(self):
+    def __init__(self, limit=10):
         # FIXME: introduce an actual parameter here
-        self._completes = TimeoutDict(numbers.TransportTuning().MAX_TRANSMIT_WAIT, 100)
+        self._completes = TimeoutDict(
+            numbers.TransportTuning().MAX_TRANSMIT_WAIT, limit
+        )
 
     async def extract_or_insert(
         self, req: Message, response_builder: Callable[[], Awaitable[Message]]

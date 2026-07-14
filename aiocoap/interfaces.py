@@ -381,6 +381,11 @@ class Resource(metaclass=abc.ABCMeta):
     """Interface that is expected by a :class:`.protocol.Context` to be present
     on the serversite, which renders all requests to that context."""
 
+    MAX_BLOCK1_SPOOL_ITEMS = 10
+    """Maximum number of incomplete Block1 requests that are retained until timed out."""
+    MAX_BLOCK2_CACHE_ITEMS = 10
+    """Maximum number of rendered Block2 responses that are reatined until timed out."""
+
     def __init__(self):
         super().__init__()
 
@@ -392,8 +397,8 @@ class Resource(metaclass=abc.ABCMeta):
 
         from .blockwise import Block1Spool, Block2Cache
 
-        self._block1 = Block1Spool()
-        self._block2 = Block2Cache()
+        self._block1 = Block1Spool(self.MAX_BLOCK1_SPOOL_ITEMS)
+        self._block2 = Block2Cache(self.MAX_BLOCK2_CACHE_ITEMS)
 
     @abc.abstractmethod
     async def render(self, request):
