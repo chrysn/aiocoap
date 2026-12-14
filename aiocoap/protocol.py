@@ -925,10 +925,16 @@ class BlockwiseRequest(BaseUnicastRequest, interfaces.Request):
             # store for future blocks to ensure that the next blocks will be
             # sent from the same source address (in the UDP case; for many
             # other transports it won't matter). carrying along locally set block size limitation
-            blockresponse.remote.maximum_block_size_exp = min(
-                blockresponse.remote.maximum_block_size_exp,
-                app_request.remote.maximum_block_size_exp,
-            )
+            if (  # noqa: PLR1730
+                blockresponse.remote.maximum_block_size_exp
+                < app_request.remote.maximum_block_size_exp
+            ):
+                # The request's value has been set to deviate from the default,
+                # so we can do that to the follow-up remote as well. (Not all
+                # remotes allow customizing this).
+                blockresponse.remote.maximum_block_size_exp = (
+                    app_request.remote.maximum_block_size_exp
+                )
             app_request.remote = blockresponse.remote
 
             if blockresponse.opt.block1 is None:
