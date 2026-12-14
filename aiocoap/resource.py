@@ -150,7 +150,7 @@ class Resource(_ExposesWellknownAttributes, interfaces.Resource):
 
 class ObservableResource(Resource, interfaces.ObservableResource):
     def __init__(self):
-        super(ObservableResource, self).__init__()
+        super().__init__()
         self._observations = set()
 
     async def add_observation(self, request, serverobservation):
@@ -175,7 +175,7 @@ class ObservableResource(Resource, interfaces.ObservableResource):
             o.trigger(response)
 
     def get_link_description(self):
-        link = super(ObservableResource, self).get_link_description()
+        link = super().get_link_description()
         link["obs"] = None
         return link
 

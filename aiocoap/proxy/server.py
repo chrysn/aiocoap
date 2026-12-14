@@ -167,7 +167,7 @@ class Proxy(interfaces.Resource):
 
 class ProxyWithPooledObservations(Proxy, interfaces.ObservableResource):
     def __init__(self, outgoing_context, logger=None):
-        super(ProxyWithPooledObservations, self).__init__(outgoing_context, logger)
+        super().__init__(outgoing_context, logger)
 
         self._outgoing_observations = {}
 
@@ -322,7 +322,7 @@ class ProxyWithPooledObservations(Proxy, interfaces.ObservableResource):
             self.log.debug(
                 "Request is not an observation or can't be proxied, passing it on to regular proxying mechanisms."
             )
-            return await super(ProxyWithPooledObservations, self).render(request)
+            return await super().render(request)
         else:
             self.log.info(
                 "Serving request using latest cached response of %r",
@@ -384,7 +384,7 @@ class ForwardProxy(Proxy):
             request.opt.uri_host = None
 
         # Maybe the URI-Host matches a known forwarding -- in that case, catch that.
-        redirected = super(ForwardProxy, self).apply_redirection(request)
+        redirected = super().apply_redirection(request)
         if redirected is not None:
             redirected.direction = message.Direction.OUTGOING
             return redirected
