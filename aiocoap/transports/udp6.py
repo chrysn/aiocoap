@@ -446,7 +446,7 @@ class MessageInterfaceUDP6(RecvmsgDatagramProtocol, interfaces.MessageInterface)
                                 log.warning("Could not join IPv6 multicast group")
 
                         else:
-                            raise RuntimeError("Unknown address format")
+                            raise RuntimeError("Unknown address format")  # noqa: TRY004 (breaking change)
 
                     transport, protocol = await create_recvmsg_datagram_endpoint(
                         loop,

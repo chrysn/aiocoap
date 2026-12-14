@@ -426,7 +426,7 @@ class Site(interfaces.ObservableResource, PathCapable):
 
     def add_resource(self, path, resource):
         if isinstance(path, str):
-            raise ValueError("Paths should be tuples or lists of strings")
+            raise ValueError("Paths should be tuples or lists of strings")  # noqa: TRY004 (breaking change)
         if isinstance(resource, PathCapable):
             self._subsites[tuple(path)] = resource
         else:
