@@ -75,7 +75,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
         # always valid while the transport is around (and the weakref is really
         # only used to break up the reference cycles to ensure the GC is not
         # needed here).
-        def rr(s=weakref.ref(self)):
+        def rr(s=weakref.ref(self)):  # noqa: B008 (every reference counts)
             s()._read_ready()
 
         loop.call_soon(loop.add_reader, self.__sock_fileno, rr)
