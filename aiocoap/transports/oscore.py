@@ -156,9 +156,7 @@ class TransportOSCORE(interfaces.RequestInterface):
             return None
 
         # FIXME: it'd be better to have a "get me credentials *of this type* if they exist"
-        if isinstance(secctx, oscore.CanProtect) or isinstance(
-            secctx, edhoc.EdhocCredentials
-        ):
+        if isinstance(secctx, (oscore.CanProtect, edhoc.EdhocCredentials)):
             self.log.debug(
                 "Selecting OSCORE transport based on context %r for new request %r",
                 secctx,
