@@ -277,7 +277,7 @@ class NetworkError(HelpfulError):
                     # Else, we can't help because we don't have access to the
                     # name resolution result. This could all still be enhanced
                     # by threading along the information somewhere.
-                except Exception:
+                except (ValueError, AttributeError):
                     # This is not the point to complain about bugs, just give a more generic error.
                     pass
 

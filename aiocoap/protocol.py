@@ -563,7 +563,7 @@ class Context(interfaces.RequestProvider):
                     request_message
                 )
                 request_interface.request(pipe)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 pipe.add_exception(e)
                 return
 
@@ -641,7 +641,7 @@ class BaseUnicastRequest(BaseRequest):
             return await self.response
         except error.RenderableError as e:
             return e.to_message()
-        except Exception:
+        except Exception:  # noqa: BLE001
             return Message(code=INTERNAL_SERVER_ERROR)
 
 
@@ -1067,7 +1067,7 @@ class BlockwiseRequest(BaseUnicastRequest, interfaces.Request):
             weak_observation().error(error.ObservationCancelled())
         except asyncio.CancelledError:
             return
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             weak_observation().error(e)
         finally:
             # We generally avoid idempotent cancellation, but we may have

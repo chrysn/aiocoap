@@ -119,7 +119,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
                     pass  # workaround for https://bitbucket.org/pypy/pypy/issues/2649/recvmsg-with-empty-err-queue-raises-odd
                 else:
                     self._protocol.error_received(exc)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self._fatal_error(exc, "Fatal read error on datagram transport")
             else:
                 self._protocol.datagram_errqueue_received(data, ancdata, flags, addr)
@@ -133,7 +133,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
             pass
         except OSError as exc:
             self._protocol.error_received(exc)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self._fatal_error(exc, "Fatal read error on datagram transport")
         else:
             self._protocol.datagram_msg_received(data, ancdata, flags, addr)
@@ -145,7 +145,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
         except OSError as exc:
             self._protocol.error_received(exc)
             return
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self._fatal_error(exc, "Fatal write error on datagram transport")
             return
 

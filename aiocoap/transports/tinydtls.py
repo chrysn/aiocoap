@@ -226,7 +226,7 @@ class DTLSClientConnection(interfaces.EndpointAddress):
 
             return
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self.coaptransport.ctx.dispatch_error(e, self)
         finally:
             if self._queue is None:
@@ -295,7 +295,7 @@ class DTLSClientConnection(interfaces.EndpointAddress):
         # ignoring recipient: it's only _SENTINEL_*
         try:
             t = self._transport
-        except Exception:
+        except Exception:  # noqa: BLE001
             # tinydtls sends callbacks very very late during shutdown (ie.
             # `hasattr` and `AttributeError` are all not available any more,
             # and even if the DTLSClientConnection class had a ._transport, it

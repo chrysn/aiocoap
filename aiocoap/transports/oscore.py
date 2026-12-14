@@ -177,7 +177,7 @@ class TransportOSCORE(interfaces.RequestInterface):
             _tasks.remove(t)
             try:
                 t.result()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _request.add_exception(e)
 
         t.add_done_callback(done)

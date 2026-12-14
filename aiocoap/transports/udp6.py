@@ -173,7 +173,7 @@ class UDP6EndpointAddress(interfaces.EndpointAddress):
         if self.sockaddr[3] != 0:
             try:
                 scopepart = "%" + socket.if_indextoname(self.sockaddr[3])
-            except Exception:  # could be an OS error, could just be that there is no function of this name, as it is on Android
+            except (OSError, NameError):  # NameError on Android
                 scopepart = "%" + str(self.sockaddr[3])
         else:
             scopepart = ""
@@ -191,7 +191,7 @@ class UDP6EndpointAddress(interfaces.EndpointAddress):
         else:
             try:
                 interface = "%" + socket.if_indextoname(interface)
-            except Exception as e:
+            except (OSError, NameError) as e:  # NameError on Android
                 interface = "%%%d(%s)" % (interface, e)
 
         return "%s%s" % (self._strip_v4mapped(addr), interface)

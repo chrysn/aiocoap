@@ -218,7 +218,7 @@ def run_driving_pipe(pipe, coroutine, name=None):
     async def wrapped():
         try:
             await coroutine
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             pipe.add_exception(e)
         # Not doing anything special about cancellation: it indicates the
         # peer's loss of interest, so there's no use in sending anything out to

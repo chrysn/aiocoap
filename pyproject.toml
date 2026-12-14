@@ -146,8 +146,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# The rationale for LOG015 applies to libraryes, but those are standalone tools.
-"aiocoap/cli/*" = ["LOG015"]
+# The rationale for LOG015 applies to libraries, but those are standalone
+# tools; same for BLE001 unspecific exception catching.
+"aiocoap/cli/*" = ["LOG015", "BLE001"]
 "aiocoap/util/cli.py" = ["LOG015"]
 
 [tool.pytest.ini_options]
