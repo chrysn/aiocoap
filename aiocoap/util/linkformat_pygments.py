@@ -2,6 +2,9 @@
 #
 # SPDX-License-Identifier: MIT
 
+# Lexers are just set up that way.
+# ruff: noqa: RUF012
+
 from pygments import lexers, token
 from pygments.lexer import RegexLexer, bygroups
 
