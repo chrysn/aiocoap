@@ -16,7 +16,7 @@ sub_delims = "!$&'()*+,;="
 def quote_factory(safe_characters):
     """Return a quote function that escapes all characters not in the
     safe_characters iterable."""
-    safe_set = set(ord(x) for x in safe_characters)
+    safe_set = {ord(x) for x in safe_characters}
     if any(c >= 128 for c in safe_set):
         raise ValueError("quote_factory does not support non-ASCII safe characters")
 
