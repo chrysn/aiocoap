@@ -583,8 +583,9 @@ class MessageInterfaceUDP6(RecvmsgDatagramProtocol, interfaces.MessageInterface)
 
         sockaddr = ip, port, flowinfo, scopeid
         result = UDP6EndpointAddress(sockaddr, self, pktinfo=local)
-        if request.remote.maximum_block_size_exp < result.maximum_block_size_exp:
-            result.maximum_block_size_exp = request.remote.maximum_block_size_exp
+        result.maximum_block_size_exp = min(
+            result.maximum_block_size_exp, request.remote.maximum_block_size_exp
+        )
         return result
 
     #
