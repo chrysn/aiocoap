@@ -269,16 +269,18 @@ class WKCResource(Resource):
 
             if k in ("rt", "if", "ct"):
                 filters.append(
-                    lambda link: any(
+                    lambda link, k=k: any(
                         matchexp(part)
                         for part in (" ".join(getattr(link, k, ()))).split(" ")
                     )
                 )
             elif k in ("href",):  # x.href is single valued
-                filters.append(lambda link: matchexp(getattr(link, k)))
+                filters.append(lambda link, k=k: matchexp(getattr(link, k)))
             else:
                 filters.append(
-                    lambda link: any(matchexp(part) for part in getattr(link, k, ()))
+                    lambda link, k=k: any(
+                        matchexp(part) for part in getattr(link, k, ())
+                    )
                 )
 
         while filters:

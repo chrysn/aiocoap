@@ -449,7 +449,9 @@ class MessageInterfaceUDP6(RecvmsgDatagramProtocol, interfaces.MessageInterface)
                             raise RuntimeError("Unknown address format")
 
                     transport, protocol = await create_recvmsg_datagram_endpoint(
-                        loop, lambda: cls(bind=address, log=log, loop=loop), sock=sock
+                        loop,
+                        lambda address=address: cls(bind=address, log=log, loop=loop),
+                        sock=sock,
                     )
 
                     await protocol.ready
