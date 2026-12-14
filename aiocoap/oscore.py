@@ -1858,7 +1858,7 @@ class FilesystemSecurityContext(
         try:
             self.lockfile.acquire(timeout=1)
         # see https://github.com/PyCQA/pycodestyle/issues/703
-        except:  # noqa: E722
+        except:
             # No lock, no loading, no need to fail in __del__
             self.lockfile = None
             raise

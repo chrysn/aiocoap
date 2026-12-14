@@ -171,7 +171,7 @@ async def create_recvmsg_datagram_endpoint(loop, factory, sock):
     try:
         await waiter
     # see https://github.com/PyCQA/pycodestyle/issues/703
-    except:  # noqa: E722
+    except:
         transport.close()
         raise
 
