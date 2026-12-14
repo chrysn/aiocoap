@@ -431,7 +431,7 @@ class Message:
             raise error.BadRequest("Block request out of bounds")
 
         end = start + size if start + size < len(self.payload) else len(self.payload)
-        more = True if end < len(self.payload) else False
+        more = end < len(self.payload)
 
         payload = self.payload[start:end]
         blockopt = (number, more, size_exp)
