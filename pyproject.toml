@@ -138,7 +138,17 @@ ignore = [
   # Come back when you can …
   "UP031", # … make f-strings out of it
   "B006", # … spot cases where this is obviously not causing any trouble
+  # And those would likely make sense to address, but need case-by-case attention:
+  "RUF059",
+  "SIM118",
+  "UP045", # looks like a no-brainer, but the credentials processing has it in odd places
+  "PLR1704",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# The rationale for LOG015 applies to libraryes, but those are standalone tools.
+"aiocoap/cli/*" = ["LOG015"]
+"aiocoap/util/cli.py" = ["LOG015"]
 
 [tool.pytest.ini_options]
 # It's rather hard to convince setuptools to do out-of-source builds, and the
