@@ -133,6 +133,13 @@ ignore-words-list = [
 # changing that as little as possible, and `class Foo(object)` is not generally harmful.
 exclude = ["aiocoap/util/vendored/"]
 
+[tool.ruff.lint]
+ignore = [
+  # Come back when you can …
+  "UP031", # … make f-strings out of it
+  "B006", # … spot cases where this is obviously not causing any trouble
+]
+
 [tool.pytest.ini_options]
 # It's rather hard to convince setuptools to do out-of-source builds, and the
 # temporary ./aiocoap-{version}/ copy that setuptools creates during
