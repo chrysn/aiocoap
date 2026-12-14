@@ -22,7 +22,7 @@ import secrets
 import tempfile
 import warnings
 from collections import namedtuple
-from typing import Any, List, Optional, Tuple
+from typing import Any, Optional
 
 import cbor2 as cbor
 import cryptography.exceptions
@@ -454,7 +454,7 @@ class AlgorithmCountersign(metaclass=abc.ABCMeta):
         """Verify a signature in analogy to sign"""
 
     @abc.abstractmethod
-    def generate_with_ccs(self) -> Tuple[Any, bytes]:
+    def generate_with_ccs(self) -> tuple[Any, bytes]:
         """Return a usable private key along with a CCS describing it"""
 
     @abc.abstractmethod
@@ -552,7 +552,7 @@ class Ed25519(AlgorithmCountersign):
             encryption_algorithm=serialization.NoEncryption(),
         )
 
-    def generate_with_ccs(self) -> Tuple[Any, bytes]:
+    def generate_with_ccs(self) -> tuple[Any, bytes]:
         private = self._generate()
         public = self.public_from_private(private)
 
@@ -686,7 +686,7 @@ class ECDSA_SHA256_P256(AlgorithmCountersign, AlgorithmStaticStatic):
     def _generate(self):
         return asymmetric.ec.generate_private_key(asymmetric.ec.SECP256R1())
 
-    def generate_with_ccs(self) -> Tuple[Any, bytes]:
+    def generate_with_ccs(self) -> tuple[Any, bytes]:
         private = self._generate()
         public = self.public_from_private(private)
         # FIXME: Deduplicate with edhoc.py
@@ -768,7 +768,7 @@ class BaseSecurityContext:
 
     # Authentication information carried with this security context; managed
     # externally by whatever creates the security context.
-    authenticated_claims: List[str] = []
+    authenticated_claims: list[str] = []
 
     #: AEAD algorithm. This may be None if it is not set in an OSCORE group context.
     alg_aead: Optional[AeadAlgorithm]
@@ -838,7 +838,7 @@ class BaseSecurityContext:
         if request_id.request_hash is not None:
             class_i_options = Message(request_hash=request_id.request_hash).opt.encode()
 
-        algorithms: List[int | str | None] = [
+        algorithms: list[int | str | None] = [
             None if self.alg_aead is None else self.alg_aead.value
         ]
         if isinstance(self, ContextWhereExternalAadIsGroup):

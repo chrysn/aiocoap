@@ -10,7 +10,7 @@ import io
 import os
 import random
 from pathlib import Path
-from typing import Dict, Literal, Optional
+from typing import Literal, Optional
 
 import cbor2
 import lakers
@@ -139,7 +139,7 @@ class CoseKeyForEdhoc:
 
     def as_ccs(
         self, kid: Optional[bytes], subject: Optional[str]
-    ) -> Dict[Literal[14], dict]:
+    ) -> dict[Literal[14], dict]:
         """Given a key, generate a corresponding KCCS"""
 
         from cryptography.hazmat.primitives.asymmetric import ec

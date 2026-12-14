@@ -35,7 +35,7 @@ ease porting to platforms that don't support inspect like micropython does.
 
 import inspect
 import re
-from typing import List, Optional, Tuple
+from typing import Optional
 
 """
 server: {
@@ -377,7 +377,7 @@ class CredentialsMap(dict):
 
         return all_kid
 
-    def find_edhoc_by_id_cred_peer(self, id_cred_peer) -> Tuple[bytes, List[str]]:
+    def find_edhoc_by_id_cred_peer(self, id_cred_peer) -> tuple[bytes, list[str]]:
         for label, item in self.items():
             if not hasattr(item, "find_edhoc_by_id_cred_peer"):
                 continue

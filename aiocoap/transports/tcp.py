@@ -5,7 +5,7 @@
 import asyncio
 import socket
 from logging import Logger
-from typing import Dict, Optional, Set, Tuple
+from typing import Optional
 
 from aiocoap import COAP_PORT, Message, defaults, error, interfaces, util
 from aiocoap.message import Direction
@@ -290,7 +290,7 @@ class _TCPPooling:
 
 class TCPServer(_TCPPooling, interfaces.TokenInterface):
     def __init__(self) -> None:
-        self._pool: Set[TcpConnection] = set()
+        self._pool: set[TcpConnection] = set()
         self.log: Optional[Logger] = None
         self.server = None
 
@@ -371,8 +371,8 @@ class TCPServer(_TCPPooling, interfaces.TokenInterface):
 
 class TCPClient(_TCPPooling, interfaces.TokenInterface):
     def __init__(self) -> None:
-        self._pool: Dict[
-            Tuple[str, int], TcpConnection
+        self._pool: dict[
+            tuple[str, int], TcpConnection
         ] = {}  #: (host, port) -> connection
         # note that connections are filed by host name, so different names for
         # the same address might end up with different connections, which is
