@@ -1573,11 +1573,9 @@ class SecurityContextUtils(BaseSecurityContext):
                 "At least alg_aead or alg_group_enc needs to be set on a context."
             )
             out_bytes = max(
-                (
-                    a.iv_bytes
-                    for a in [self.alg_aead, getattr(self, "alg_group_enc", None)]
-                    if a is not None
-                )
+                a.iv_bytes
+                for a in [self.alg_aead, getattr(self, "alg_group_enc", None)]
+                if a is not None
             )
         elif out_type == "SEKey":
             assert isinstance(self, GroupContext) and self.alg_group_enc is not None, (

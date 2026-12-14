@@ -4,7 +4,7 @@
 
 """Helpers for the implementation of RFC7959 blockwise transfers"""
 
-from typing import Awaitable, Callable
+from collections.abc import Awaitable, Callable
 
 from . import numbers
 from .error import ConstructionRenderableError

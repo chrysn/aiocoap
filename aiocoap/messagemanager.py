@@ -12,7 +12,8 @@ be split into dedicated classes.
 import asyncio
 import functools
 import random
-from typing import Callable, Optional
+from collections.abc import Callable
+from typing import Optional
 
 from . import error, interfaces
 from .interfaces import EndpointAddress

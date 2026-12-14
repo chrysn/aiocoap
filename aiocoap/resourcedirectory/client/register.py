@@ -269,7 +269,6 @@ class Registerer:
             await self._run_inner(obtain)
         except asyncio.CancelledError:
             self._set_state("cancelled")
-            pass
         except self._UnrecoverableError as e:
             self._set_state("failed")
             self.log.error("Aborting RD discovery: %s", e.args[0])

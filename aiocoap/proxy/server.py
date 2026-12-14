@@ -315,9 +315,7 @@ class ProxyWithPooledObservations(Proxy, interfaces.ObservableResource):
 
                 return message.Message(
                     code=numbers.codes.BAD_OPTION,
-                    payload="Observe option can not be proxied without active observation.".encode(
-                        "utf8"
-                    ),
+                    payload=b"Observe option can not be proxied without active observation.",
                 )
             self.log.debug(
                 "Request is not an observation or can't be proxied, passing it on to regular proxying mechanisms."

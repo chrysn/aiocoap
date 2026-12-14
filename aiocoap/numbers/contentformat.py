@@ -6,10 +6,10 @@
 
 from __future__ import annotations
 
+import builtins
 import warnings
 
 from ..util import DeprecationWarning, ExtensibleEnumMeta, ExtensibleIntEnum
-import builtins
 
 # _raw can be updated from: `curl https://www.iana.org/assignments/core-parameters/content-formats.csv | python3 -c 'import csv, sys; print(list(csv.reader(sys.stdin))[1:])'`
 

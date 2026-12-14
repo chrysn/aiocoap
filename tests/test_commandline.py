@@ -271,9 +271,7 @@ class TestCommandlineClient(WithTestServer):
             + [
                 "--interactive",
             ],
-            stdin_buffer=f"coap://{self.servernetloc}/create/ -m post\ncoap://{self.servernetloc}/empty\n".encode(
-                "utf8"
-            ),
+            stdin_buffer=f"coap://{self.servernetloc}/create/ -m post\ncoap://{self.servernetloc}/empty\n".encode(),
             stderr=subprocess.STDOUT,
         )
         # Or similar, point is it should be plausible

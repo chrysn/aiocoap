@@ -15,7 +15,8 @@ from __future__ import annotations
 import abc
 import asyncio
 import warnings
-from typing import Callable, Optional
+from collections.abc import Callable
+from typing import Optional
 
 from aiocoap.numbers.constants import MAX_REGULAR_BLOCK_SIZE_EXP
 from aiocoap.pipe import Pipe
