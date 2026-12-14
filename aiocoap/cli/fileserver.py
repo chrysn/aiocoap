@@ -371,7 +371,7 @@ class FileServerProgram(AsyncCLIDaemon):
             metavar="LENGTH",
             default=8,
             type=int,
-            choices=range(0, 8),
+            choices=range(8),
         )
         p.add_argument("--write", help="Allow writes by any user", action="store_true")
         p.add_argument(

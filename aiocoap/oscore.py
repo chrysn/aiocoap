@@ -2072,7 +2072,7 @@ class FilesystemSecurityContext(
         )
 
     def find_all_used_contextless_oscore_kid(self) -> set[bytes]:
-        return set((self.recipient_id,))
+        return {self.recipient_id}
 
 
 class GroupContext(ContextWhereExternalAadIsGroup, BaseSecurityContext):

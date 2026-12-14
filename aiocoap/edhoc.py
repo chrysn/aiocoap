@@ -595,7 +595,7 @@ class EdhocResponderContext(_EdhocContextBase):
             return self
 
     def find_all_used_contextless_oscore_kid(self) -> set[bytes]:
-        return set((self.recipient_id,))
+        return {self.recipient_id}
 
     def protect(self, *args, **kwargs):
         if self._incomplete:

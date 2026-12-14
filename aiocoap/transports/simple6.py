@@ -94,7 +94,6 @@ class _Connection(asyncio.DatagramProtocol, interfaces.EndpointAddress):
 
     # statically initialized in init
     hostinfo = None
-    uri_base = None
     uri_base = property(lambda self: "coap://" + self.hostinfo)
 
     @property

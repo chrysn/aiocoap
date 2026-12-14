@@ -126,7 +126,7 @@ class ContentFormatMeta(ExtensibleEnumMeta):
         # If this were part of the class definition, it would be taken up as an
         # enum instance; hoisting it to the metaclass avoids that special
         # treatment.
-        self._by_mt_encoding: builtins.dict[tuple[str, str], "ContentFormat"] = {}
+        self._by_mt_encoding: builtins.dict[tuple[str, str], ContentFormat] = {}
 
 
 class ContentFormat(ExtensibleIntEnum, metaclass=ContentFormatMeta):
