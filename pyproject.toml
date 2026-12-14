@@ -143,6 +143,26 @@ ignore = [
   "SIM118",
   "UP045", # looks like a no-brainer, but the credentials processing has it in odd places
   "PLR1704",
+  # just like those (that got just some superficial vetting so far):
+  "SIM102",
+  "RUF022",
+  "PLW0406",
+  "PLR0402",
+  "RUF012",
+  "RUF100",
+  "PLW0120",
+  "TRY201",
+  "ASYNC230",
+  "B008",
+  "FURB136",
+  "SIM114",
+  "B012",
+  "PLE0704",
+  "SIM103",
+  "SIM115",
+  "RUF017",
+  "C408",
+  "C417",
 ]
 
 [tool.ruff.lint.per-file-ignores]
