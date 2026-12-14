@@ -8,10 +8,10 @@ Note that these are not particular to aiocoap, but are used at different places
 in aiocoap and thus shared here."""
 
 import argparse
-import sys
-import logging
 import asyncio
+import logging
 import signal
+import sys
 
 
 class ActionNoYes(argparse.Action):

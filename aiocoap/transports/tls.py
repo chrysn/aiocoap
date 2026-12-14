@@ -15,9 +15,9 @@ To use this, generate keys as with::
 and state your hostname (eg. localhost) when asked for the Common Name.
 """
 
-from .tcp import TCPClient, TCPServer
-
 from aiocoap import COAPS_PORT
+
+from .tcp import TCPClient, TCPServer
 
 
 class _TLSMixIn:

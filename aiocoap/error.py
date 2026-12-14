@@ -6,14 +6,14 @@
 Common errors for the aiocoap library
 """
 
-import warnings
 import abc
 import errno
-from typing import Optional
 import ipaddress
+import warnings
+from typing import Optional
 
-from .numbers import codes
 from . import util
+from .numbers import codes
 from .util import DeprecationWarning
 
 

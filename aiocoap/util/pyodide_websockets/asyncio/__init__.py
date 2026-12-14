@@ -4,4 +4,6 @@
 
 # Re-exporting because aiocoap.transports.ws otherwise has a hard time getting
 # the import right
-from . import client as client, connection as connection, server as server
+from . import client as client
+from . import connection as connection
+from . import server as server

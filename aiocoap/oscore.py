@@ -11,41 +11,39 @@ the larger aiocoap stack of having a context or requests; that's what
 
 from __future__ import annotations
 
-from collections import namedtuple
+import abc
+import binascii
 import io
 import json
-import binascii
+import logging
 import os
 import os.path
-import tempfile
-import abc
-from typing import Optional, List, Any, Tuple
 import secrets
+import tempfile
 import warnings
-import logging
+from collections import namedtuple
+from typing import Any, List, Optional, Tuple
 
-from aiocoap.message import Message, Direction
-from aiocoap.util import cryptography_additions, deprecation_getattr, Sentinel
-from aiocoap.numbers import GET, POST, FETCH, CHANGED, UNAUTHORIZED, CONTENT
-from aiocoap import error
-from . import credentials
-from .util import DeprecationWarning
-from aiocoap.defaults import log_secret
-
-from cryptography.hazmat.primitives.ciphers import aead
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from cryptography.hazmat.primitives import ciphers, hashes
-import cryptography.hazmat.backends
+import cbor2 as cbor
 import cryptography.exceptions
-from cryptography.hazmat.primitives import asymmetric, serialization
+import cryptography.hazmat.backends
+import filelock
+from cryptography.hazmat.primitives import asymmetric, ciphers, hashes, serialization
 from cryptography.hazmat.primitives.asymmetric.utils import (
     decode_dss_signature,
     encode_dss_signature,
 )
+from cryptography.hazmat.primitives.ciphers import aead
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-import cbor2 as cbor
+from aiocoap import error
+from aiocoap.defaults import log_secret
+from aiocoap.message import Direction, Message
+from aiocoap.numbers import CHANGED, CONTENT, FETCH, GET, POST, UNAUTHORIZED
+from aiocoap.util import Sentinel, cryptography_additions, deprecation_getattr
 
-import filelock
+from . import credentials
+from .util import DeprecationWarning
 
 # Logger through which log events from cryptographic operations (both inside
 # the primitives and around key derivation) are traced.

@@ -35,8 +35,8 @@ property alone.
 from collections import namedtuple
 from functools import wraps
 
-from .. import interfaces, credentials, edhoc, oscore
-from ..numbers import UNAUTHORIZED, MAX_REGULAR_BLOCK_SIZE_EXP
+from .. import credentials, edhoc, interfaces, oscore
+from ..numbers import MAX_REGULAR_BLOCK_SIZE_EXP, UNAUTHORIZED
 
 
 def _requires_ua(f):

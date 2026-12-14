@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-from aiocoap import interfaces, error, util
-from aiocoap import COAP_PORT, Message
+from aiocoap import COAP_PORT, Message, error, interfaces, util
 
 
 class GenericMessageInterface(interfaces.MessageInterface):

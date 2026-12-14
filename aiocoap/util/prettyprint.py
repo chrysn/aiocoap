@@ -8,11 +8,10 @@ import json
 import re
 
 import pygments
-import pygments.lexers
 import pygments.formatters
+import pygments.lexers
 
-from aiocoap.util import linkformat, contenttype
-
+from aiocoap.util import contenttype, linkformat
 from aiocoap.util.linkformat_pygments import _register
 
 _register()

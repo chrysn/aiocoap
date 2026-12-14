@@ -8,24 +8,23 @@ to the resources whether a client is authenticated by setting the request's
 remote property adaequately.
 """
 
-import logging
-from typing import Optional
-import uuid
 import io
+import logging
+import uuid
+from typing import Optional
 
 import cbor2
 import lakers
 
 import aiocoap
-from aiocoap import interfaces
-from aiocoap import oscore, error
 import aiocoap.pipe
-from .numbers.codes import FETCH, POST
-from .numbers.optionnumbers import OptionNumber
-from .numbers.eaditem import EADLabel
-from . import edhoc
-
+from aiocoap import error, interfaces, oscore
 from aiocoap.transports.oscore import OSCOREAddress
+
+from . import edhoc
+from .numbers.codes import FETCH, POST
+from .numbers.eaditem import EADLabel
+from .numbers.optionnumbers import OptionNumber
 
 
 class OscoreSiteWrapper(interfaces.Resource):

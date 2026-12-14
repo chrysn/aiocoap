@@ -4,30 +4,29 @@
 
 from __future__ import annotations
 
+import copy
 import enum
 import ipaddress
-import urllib.parse
-import struct
-import copy
 import string
+import struct
+import urllib.parse
 from collections import namedtuple
 from warnings import warn
 
-from . import error, optiontypes
-from .numbers.codes import Code, CHANGED
-from .numbers.types import Type
-from .numbers.constants import TransportTuning, MAX_REGULAR_BLOCK_SIZE_EXP
+from . import error, interfaces, optiontypes
 from .numbers import uri_path_abbrev
+from .numbers.codes import CHANGED, Code
+from .numbers.constants import MAX_REGULAR_BLOCK_SIZE_EXP, TransportTuning
+from .numbers.types import Type
 from .options import Options
 from .util import (
+    DeprecationWarning,
+    Sentinel,
     hostportjoin,
     hostportsplit,
-    Sentinel,
     quote_nonascii,
-    DeprecationWarning,
 )
-from .util.uri import quote_factory, unreserved, sub_delims
-from . import interfaces
+from .util.uri import quote_factory, sub_delims, unreserved
 
 __all__ = ["Message", "NoResponse"]
 
@@ -285,7 +284,7 @@ class Message:
             if defaults.prettyprint_missing_modules():
                 return f"<code>{html.escape(repr(self.payload))}</code>"
             else:
-                from .util.prettyprint import pretty_print, lexer_for_mime
+                from .util.prettyprint import lexer_for_mime, pretty_print
 
                 (notes, mediatype, text) = pretty_print(self)
                 import pygments

@@ -11,10 +11,10 @@ are accessible through this module directly; :mod:`.contentformat`'s and
 :class:`.optionnumbers.OptionNumber` classes are accessible in the same way.
 """
 
-import warnings
 import string
+import warnings
 
-from . import constants, types, codes
+from . import codes, constants, types
 from .contentformat import ContentFormat, _MediaTypes, _MediaTypesRev
 from .optionnumbers import OptionNumber
 

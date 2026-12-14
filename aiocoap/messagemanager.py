@@ -12,14 +12,13 @@ be split into dedicated classes.
 import asyncio
 import functools
 import random
-from typing import Callable, Dict, List, Tuple, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
-from . import error
-from . import interfaces
+from . import error, interfaces
 from .interfaces import EndpointAddress
 from .message import Message
-from .numbers.types import CON, ACK, RST, NON
 from .numbers.codes import EMPTY
+from .numbers.types import ACK, CON, NON, RST
 
 
 class MessageManager(interfaces.TokenInterface, interfaces.MessageManager):

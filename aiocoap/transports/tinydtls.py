@@ -43,16 +43,16 @@ shown during client shutdown.
 """
 
 import asyncio
-import weakref
 import functools
 import time
 import warnings
+import weakref
 
-from ..util import hostportjoin, hostportsplit
-from ..message import Message
-from .. import interfaces, error
-from ..numbers import COAPS_PORT
+from .. import error, interfaces
 from ..credentials import CredentialsMissingError
+from ..message import Message
+from ..numbers import COAPS_PORT
+from ..util import hostportjoin, hostportsplit
 
 # tinyDTLS passes address information around in its session data, but the way
 # it's used here that will be ignored; this is the data that is sent to / read

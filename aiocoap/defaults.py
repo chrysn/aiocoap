@@ -24,8 +24,8 @@ import sys
 import warnings
 
 try:
-    import pyodide  # noqa: F401
     import js  # noqa: F401
+    import pyodide  # noqa: F401
 except ImportError:
     is_pyodide = False
 else:

@@ -2,10 +2,10 @@
 #
 # SPDX-License-Identifier: MIT
 
-from .. import socknumbers
-
 from asyncio import BaseProtocol
 from asyncio.transports import BaseTransport
+
+from .. import socknumbers
 
 
 class RecvmsgDatagramProtocol(BaseProtocol):

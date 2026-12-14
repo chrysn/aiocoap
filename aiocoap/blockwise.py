@@ -7,10 +7,10 @@
 from typing import Awaitable, Callable
 
 from . import numbers
-from .numbers.optionnumbers import OptionNumber
-from .numbers import codes
 from .error import ConstructionRenderableError
 from .message import Message
+from .numbers import codes
+from .numbers.optionnumbers import OptionNumber
 from .optiontypes import BlockOption
 from .util.asyncio.timeoutdict import TimeoutDict
 

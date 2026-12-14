@@ -5,9 +5,7 @@
 import functools
 import random
 
-from . import error
-from . import interfaces
-
+from . import error, interfaces
 from .pipe import Pipe
 
 

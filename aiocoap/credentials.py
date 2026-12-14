@@ -33,11 +33,9 @@ author is unaware of any existing CDDL Python implementation. That might also
 ease porting to platforms that don't support inspect like micropython does.
 """
 
-import re
 import inspect
-
-from typing import Optional, List, Tuple
-
+import re
+from typing import List, Optional, Tuple
 
 """
 server: {
@@ -389,8 +387,9 @@ class CredentialsMap(dict):
             if credential is not None:
                 return (credential, [label])
 
-        from . import edhoc
         import cbor2
+
+        from . import edhoc
 
         for label, item in self.items():
             if (

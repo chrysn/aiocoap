@@ -61,29 +61,25 @@ and the options can not be added easily to your platform, consider using the
 import asyncio
 import contextvars
 import errno
+import ipaddress
 import os
 import socket
-import ipaddress
 import struct
 import weakref
 from collections import namedtuple
 
+from .. import defaults, error, interfaces
 from ..config import TransportParameters
-from ..message import Message, Direction
-from ..numbers import constants
-from .. import defaults
-from .. import error
-from .. import interfaces
-from ..numbers import COAP_PORT
+from ..message import Direction, Message
+from ..numbers import COAP_PORT, constants
+from ..util import hostportjoin, hostportsplit, socknumbers
+from ..util.asyncio.getaddrinfo_addrconfig import (
+    getaddrinfo_routechecked as getaddrinfo,
+)
 from ..util.asyncio.recvmsg import (
     RecvmsgDatagramProtocol,
     create_recvmsg_datagram_endpoint,
 )
-from ..util.asyncio.getaddrinfo_addrconfig import (
-    getaddrinfo_routechecked as getaddrinfo,
-)
-from ..util import hostportjoin, hostportsplit
-from ..util import socknumbers
 
 """The `struct in6_pktinfo` from RFC3542"""
 _in6_pktinfo = struct.Struct("16sI")

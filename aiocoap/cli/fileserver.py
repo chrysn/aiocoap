@@ -34,26 +34,26 @@ optionally with write support, with some caveats:
 
 import argparse
 import asyncio
-from pathlib import Path
+import hashlib
 import logging
-from stat import S_ISREG, S_ISDIR
 import mimetypes
 import tempfile
-import hashlib
+from pathlib import Path
+from stat import S_ISDIR, S_ISREG
 
 import aiocoap
 import aiocoap.error as error
 import aiocoap.numbers.codes as codes
-from aiocoap.resource import Resource
-from aiocoap.util.cli import AsyncCLIDaemon
 from aiocoap.cli.common import (
     add_server_arguments,
-    server_context_from_arguments,
-    extract_server_arguments,
     add_verbosity_arguments,
+    extract_server_arguments,
+    server_context_from_arguments,
     set_up_logging,
 )
+from aiocoap.resource import Resource
 from aiocoap.resourcedirectory.client.register import Registerer
+from aiocoap.util.cli import AsyncCLIDaemon
 
 
 class InvalidPathError(error.ConstructionRenderableError):

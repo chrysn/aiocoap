@@ -7,24 +7,23 @@
 import abc
 import enum
 import io
-from pathlib import Path
-import random
-from typing import Optional, Dict, Literal
 import os
+import random
+from pathlib import Path
+from typing import Dict, Literal, Optional
 
 import cbor2
 import lakers
 
-from . import oscore, credentials, error
-from . import Message
+from . import Message, credentials, error, oscore
 from .numbers import POST
 from .numbers.eaditem import EADLabel, grease_labels
 
 
 def load_cbor_or_edn(filename: Path):
     """Common heuristic for whether something is CBOR or EDN"""
-    import cbor_diag
     import cbor2
+    import cbor_diag
 
     with filename.open("rb") as binary:
         try:

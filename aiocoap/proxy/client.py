@@ -4,10 +4,9 @@
 
 import warnings
 
-from ..message import UndecidedRemote
 from .. import interfaces
-
-from ..util import hostportsplit, DeprecationWarning
+from ..message import UndecidedRemote
+from ..util import DeprecationWarning, hostportsplit
 
 
 class ProxyForwarder(interfaces.RequestProvider):

@@ -37,12 +37,12 @@ transport is unavailable due to platform limitations.
 """
 
 import asyncio
-from collections import OrderedDict
 import socket
+from collections import OrderedDict
 from typing import Tuple
 
-from aiocoap import error
-from aiocoap import interfaces
+from aiocoap import error, interfaces
+
 from ..numbers import COAP_PORT, constants
 from ..util import hostportjoin
 from .generic_udp import GenericMessageInterface

@@ -26,13 +26,10 @@ dispatch requests based on the Uri-Path header.
 import hashlib
 import warnings
 
-from . import message
-from . import meta
-from . import error
-from . import interfaces
-from .numbers.contentformat import ContentFormat
-from .numbers.codes import Code
+from . import error, interfaces, message, meta
 from .numbers import uri_path_abbrev
+from .numbers.codes import Code
+from .numbers.contentformat import ContentFormat
 from .pipe import Pipe
 from .util import DeprecationWarning
 from .util.linkformat import Link, LinkFormat

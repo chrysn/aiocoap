@@ -30,15 +30,15 @@ Namespace(foo='bar')
 Then, server_opts can be passed to `server_context_from_arguments`.
 """
 
-import sys
 import argparse
-from pathlib import Path
 import logging
+import sys
+from pathlib import Path
 
 from ..config import Config
-from ..util import hostportsplit
-from ..protocol import Context
 from ..credentials import CredentialsMap
+from ..protocol import Context
+from ..util import hostportsplit
 
 
 class _HelpBind(argparse.Action):

@@ -96,23 +96,20 @@ from __future__ import annotations
 # * lower/upper in device names is tedious, esp. with defaults such as ttyACM0
 # * FCS is very old reference that had no test vectors; single example would be helpful.
 # * Ports numbers?
-
 import asyncio
 import os
-from pathlib import Path
 import string
-from typing import Optional
 import weakref
+from pathlib import Path
+from typing import Optional
 
 import serial_asyncio
 
-from .. import Message
-from .. import error, interfaces
+from .. import Message, error, interfaces
+from ..config import SlipmuxDevice, TransportParameters
 
 # circular but allows matching on constants
 from . import slipmux
-
-from ..config import TransportParameters, SlipmuxDevice
 
 # from RFC1055
 ESC = 0o333

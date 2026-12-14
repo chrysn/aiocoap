@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-from pygments import token, lexers
+from pygments import lexers, token
 from pygments.lexer import RegexLexer, bygroups
 
 __all__ = ["LinkFormatLexer"]

@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: MIT
 
 import asyncio
-from collections import namedtuple
 import functools
+from collections import namedtuple
 
 from . import error
 from .numbers import INTERNAL_SERVER_ERROR

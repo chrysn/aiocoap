@@ -7,11 +7,9 @@ import socket
 from logging import Logger
 from typing import Dict, Optional, Set, Tuple
 
-from aiocoap.transports import rfc8323common
-from aiocoap import interfaces, error, util
-from aiocoap import COAP_PORT, Message
-from aiocoap import defaults
+from aiocoap import COAP_PORT, Message, defaults, error, interfaces, util
 from aiocoap.message import Direction
+from aiocoap.transports import rfc8323common
 
 
 def _extract_message_size(data: bytes):

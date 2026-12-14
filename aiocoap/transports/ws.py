@@ -63,17 +63,18 @@ which utilizes the browser's WebSocket API.
 
 from __future__ import annotations
 
-from typing import Dict, List
-from collections import namedtuple
 import asyncio
 import functools
 import http
 import weakref
+from collections import namedtuple
+from typing import Dict, List
 
-from aiocoap import Message, interfaces, ABORT, util, error
+from aiocoap import ABORT, Message, error, interfaces, util
 from aiocoap.transports import rfc8323common
-from ..credentials import CredentialsMap
+
 from .. import defaults
+from ..credentials import CredentialsMap
 from ..message import Direction
 
 if not defaults.is_pyodide:

@@ -12,9 +12,9 @@ import ipaddress
 import logging
 import warnings
 
-from .. import numbers, interfaces, message, error, util, resource
-from ..numbers import codes
+from .. import error, interfaces, message, numbers, resource, util
 from ..blockwise import Block1Spool, Block2Cache
+from ..numbers import codes
 from ..pipe import Pipe
 from ..util import DeprecationWarning
 
