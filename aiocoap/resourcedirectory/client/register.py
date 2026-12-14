@@ -165,7 +165,7 @@ class Registerer:
                 )
 
         if len(addresses) > 1:
-            self.log.warn(
+            self.log.warning(
                 "More than one registration interface found, picking the first"
             )
 

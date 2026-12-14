@@ -139,7 +139,7 @@ class OscoreSiteWrapper(interfaces.Resource):
                 # run_driving_pipe). Just raising them
                 # would definitely be bad, as they might be renderable and
                 # then would hit the outer message.
-                self.log.warn(
+                self.log.warning(
                     "Turning error raised from renderer into nondescript protected error %r",
                     event.exception,
                 )

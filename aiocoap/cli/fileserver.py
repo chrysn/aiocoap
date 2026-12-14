@@ -409,7 +409,9 @@ class FileServerProgram(AsyncCLIDaemon):
 
         if register is not False:
             if register is not None and register.count("/") != 2:
-                log.warn("Resource directory does not look like a host-only CoAP URI")
+                log.warning(
+                    "Resource directory does not look like a host-only CoAP URI"
+                )
 
             self.registerer = Registerer(self.context, rd=register, lt=60)
 
