@@ -190,7 +190,7 @@ class _DatagramServerSocketSimpleDTLS(_DatagramServerSocketSimple):
 
     def __init__(self, *args, **kwargs):
         self._connections = OrderedDict()  # analogous to simple6's _sockets
-        return super().__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     async def connect(self, sockaddr):
         # Even if we opened a connection, it wouldn't have the same security

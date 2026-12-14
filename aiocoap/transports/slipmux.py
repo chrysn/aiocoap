@@ -281,7 +281,6 @@ class MessageInterfaceSlipmux(interfaces.MessageInterface):
             t.shutdown()
         for proto in self.__pool.values():
             proto.transport.close()
-        return
 
     async def _get(self, remote: SlipmuxAddress) -> SlipmuxProtocol:
         if remote in self.__pool:
