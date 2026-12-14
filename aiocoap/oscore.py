@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import abc
 import binascii
-import io
 import json
 import logging
 import os
@@ -1620,7 +1619,7 @@ class SecurityContextUtils(BaseSecurityContext):
         ]
         return self._kdf_lowlevel(salt, ikm, info, out_bytes)
 
-    def _kdf_lowlevel(self, salt: bytes, ikm: bytes, info: list, l: int) -> bytes:  # noqa: E741 (signature follows RFC definition)
+    def _kdf_lowlevel(self, salt: bytes, ikm: bytes, info: list, l: int) -> bytes:
         """The HKDF function as used in RFC8613 and oscore-groupcomm (notated
         there as ``something = HKDF(...)``
 
@@ -1987,7 +1986,7 @@ class FilesystemSecurityContext(
         # This can be relaxed when there is a defined shutdown sequence for
         # security contexts that's triggered from the general context shutdown
         # -- but right now, there isn't.
-        with io.open(tmphand, "wb") as tmpfile:
+        with open(tmphand, "wb") as tmpfile:
             tmpfile.write(json.dumps(data).encode("utf8"))
             tmpfile.flush()
             os.fsync(tmpfile.fileno())
@@ -2678,9 +2677,6 @@ class _DeterministicUnprotectProtoAspect(
         return self.groupcontext
 
     def _get_recipient_key(self, protected_message, algorithm):
-        logging.critical(
-            "Deriving recipient key for protected message %s", protected_message
-        )
         return self._kdf(
             self.groupcontext.recipient_keys[self.recipient_id],
             protected_message.opt.request_hash,
