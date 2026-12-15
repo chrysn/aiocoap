@@ -5,7 +5,8 @@
 set -xeo pipefail
 
 mkdir -p dist
-[ -e dist/pyodide ] || curl -L https://github.com/pyodide/pyodide/releases/download/0.27.2/pyodide-0.27.2.tar.bz2 | bunzip2 | (cd dist && tar x)
+# We don't need *much* more than pyodide-core, probably, but -core doesn't even have micropip.
+[ -e dist/pyodide ] || curl -L https://github.com/pyodide/pyodide/releases/download/314.0.8/pyodide-314.0.8.tar.bz2 | bunzip2 | (cd dist && tar x)
 
 if [ -z "${CI}" ]
 then
