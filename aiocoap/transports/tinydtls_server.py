@@ -74,7 +74,7 @@ class _AddressDTLS(interfaces.EndpointAddress):
 
         self._dtls_socket = None
 
-        self._psk_store = SecurityStore(protocol._server_credentials)
+        self._psk_store = SecurityStore(protocol._server_credentials, protocol.log)
 
         self._dtls_socket = dtls.DTLS(
             # FIXME: Use accessors like tinydtls (but are they needed? maybe shutdown sequence is just already better here...)
@@ -260,10 +260,12 @@ class SecurityStore:
     security store.
     """
 
-    def __init__(self, server_credentials):
+    def __init__(self, server_credentials, log):
         self._server_credentials = server_credentials
 
         self._claims = None
+
+        self._log = log
 
     def keys(self):
         return self
@@ -273,6 +275,10 @@ class SecurityStore:
             self._server_credentials.find_dtls_psk(key)
             return True
         except KeyError:
+            self._log.warning(
+                "Client attempted authentication as %s, which is not a known client identity.",
+                key,
+            )
             return False
 
     def __getitem__(self, key):
