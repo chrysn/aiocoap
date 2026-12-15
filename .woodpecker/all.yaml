@@ -68,7 +68,7 @@ steps:
   # pypy tests are split b/c they are relatively slow on their own.
 
   test:pypy-allextras:
-    image: docker.io/pypy:3
+    image: docker.io/pypy:3.11-7.3.23-trixie
     depends_on: [env, test:3.13-minimal]
     environment:
       TOXENV: "pypy3-allextras"
@@ -79,7 +79,7 @@ steps:
       - tox
 
   test:pypy-noextras:
-    image: docker.io/pypy:3
+    image: docker.io/pypy:3.11-7.3.23-trixie
     depends_on: [env, test:3.13-minimal]
     environment:
       TOXENV: "pypy3-noextras"
@@ -90,7 +90,7 @@ steps:
       - tox
 
   test:pypy-simpleudp:
-    image: docker.io/pypy:3
+    image: docker.io/pypy:3.11-7.3.23-trixie
     depends_on: [env, test:3.13-minimal]
     environment:
       TOXENV: "pypy3-simpleudp"
