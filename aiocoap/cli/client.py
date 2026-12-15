@@ -4,16 +4,15 @@
 
 """aiocoap-client is a simple command-line tool for interacting with CoAP servers"""
 
-import copy
-import sys
-import asyncio
 import argparse
+import asyncio
+import copy
 import logging
+import shlex
 import signal
 import subprocess
+import sys
 from pathlib import Path
-
-import shlex
 
 # even though not used directly, this has side effects on the input() function
 # used in interactive mode
@@ -27,10 +26,10 @@ import aiocoap.config
 import aiocoap.defaults
 import aiocoap.meta
 import aiocoap.proxy.client
+from aiocoap.cli.common import add_verbosity_arguments, set_up_logging
+from aiocoap.numbers import ContentFormat
 from aiocoap.util import contenttype
 from aiocoap.util.cli import ActionNoYes
-from aiocoap.numbers import ContentFormat
-from aiocoap.cli.common import add_verbosity_arguments, set_up_logging
 
 log = logging.getLogger("coap.aiocoap-client")
 
@@ -162,8 +161,8 @@ def colored(text, options, tokenlambda):
     if not options.color:
         return str(text)
 
+    from pygments import format, token
     from pygments.formatters import TerminalFormatter
-    from pygments import token, format
 
     return format(
         [(tokenlambda(token), str(text))],
@@ -205,8 +204,8 @@ def apply_credentials(context, credentials, errfn):
             context.client_credentials.load_from_dict(json.load(credentials.open("rb")))
         elif credentials.suffix == ".diag":
             try:
-                import cbor_diag
                 import cbor2
+                import cbor_diag
             except ImportError:
                 raise errfn(
                     "Loading credentials in CBOR diagnostic format requires cbor2 and cbor_diag package"
@@ -304,8 +303,9 @@ def present(message, options, file=sys.stdout):
 
     color = options.color
     if color:
-        from aiocoap.util.prettyprint import lexer_for_mime
         import pygments
+
+        from aiocoap.util.prettyprint import lexer_for_mime
 
         try:
             lexer = lexer_for_mime(mime)
@@ -321,8 +321,8 @@ def present(message, options, file=sys.stdout):
             color = False
 
     if color:
-        from pygments.formatters import TerminalFormatter
         from pygments import highlight
+        from pygments.formatters import TerminalFormatter
 
         highlit = highlight(
             payload,

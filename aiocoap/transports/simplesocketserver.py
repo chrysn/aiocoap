@@ -36,12 +36,10 @@ Shortcomings
 import asyncio
 from collections import namedtuple
 
-from .. import error
+from .. import defaults, error, interfaces
 from ..numbers import COAP_PORT, constants
-from .. import interfaces
-from .generic_udp import GenericMessageInterface
 from ..util import hostportjoin
-from .. import defaults
+from .generic_udp import GenericMessageInterface
 
 
 class _Address(

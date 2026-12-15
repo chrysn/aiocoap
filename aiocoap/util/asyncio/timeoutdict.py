@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 import asyncio
-from typing import Dict, Generic, TypeVar
+from typing import Generic, TypeVar
 
 K = TypeVar("K")
 V = TypeVar("V")
@@ -26,7 +26,7 @@ class TimeoutDict(Generic[K, V]):
 
         This can be changed at runtime, but changes only take effect """
 
-        self._items: Dict[K, V] = {}
+        self._items: dict[K, V] = {}
         """The actual dictionary"""
         self._recently_accessed = None
         """Items accessed since the timeout last fired"""

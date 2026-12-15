@@ -5,8 +5,8 @@
 from itertools import chain
 from warnings import warn
 
-from .numbers.optionnumbers import OptionNumber
 from .error import UnparsableMessage
+from .numbers.optionnumbers import OptionNumber
 
 
 def _read_extended_field_value(value, rawdata):

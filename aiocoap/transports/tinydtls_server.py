@@ -29,27 +29,25 @@ listed explicitly in AIOCOAP_SERVER_TRANSPORT.
 # more convenient here.
 
 import asyncio
+import time
 from collections import OrderedDict
 
-import time
-
-from ..numbers import COAPS_PORT, constants
-from .generic_udp import GenericMessageInterface
 from .. import error, interfaces
+from ..numbers import COAPS_PORT, constants
 from . import simplesocketserver
+from .generic_udp import GenericMessageInterface
 from .simplesocketserver import _DatagramServerSocketSimple
-
 from .tinydtls import (
-    LEVEL_NOALERT,
-    LEVEL_FATAL,
-    level_names,
+    CODE_CLOSE_NOTIFY,
+    DTLS_CLOCK_OFFSET,
     DTLS_EVENT_CONNECT,
     DTLS_EVENT_CONNECTED,
-    CODE_CLOSE_NOTIFY,
-    CloseNotifyReceived,
     DTLS_TICKS_PER_SECOND,
-    DTLS_CLOCK_OFFSET,
+    LEVEL_FATAL,
+    LEVEL_NOALERT,
+    CloseNotifyReceived,
     FatalDTLSError,
+    level_names,
 )
 
 # tinyDTLS passes address information around in its session data, but the way
@@ -192,7 +190,7 @@ class _DatagramServerSocketSimpleDTLS(_DatagramServerSocketSimple):
 
     def __init__(self, *args, **kwargs):
         self._connections = OrderedDict()  # analogous to simple6's _sockets
-        return super().__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     async def connect(self, sockaddr):
         # Even if we opened a connection, it wouldn't have the same security

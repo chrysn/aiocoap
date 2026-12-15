@@ -15,7 +15,7 @@ defaults module.
 import sys
 
 try:
-    from socket import IPV6_RECVERR, IP_RECVERR, MSG_ERRQUEUE  # type: ignore
+    from socket import IP_RECVERR, IPV6_RECVERR, MSG_ERRQUEUE  # type: ignore
 except ImportError:
     if sys.version_info < (3, 14):
         if sys.platform == "linux":

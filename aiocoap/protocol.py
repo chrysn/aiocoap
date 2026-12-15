@@ -48,22 +48,20 @@ user has write access to the aiocoap source code.
 """
 
 import asyncio
-import weakref
+import logging
 import time
+import warnings
+import weakref
 
+from . import error, interfaces
+from .config import TransportParameters
 from .credentials import CredentialsMap
 from .message import Message
 from .messagemanager import MessageManager
+from .numbers import CONTINUE, INTERNAL_SERVER_ERROR, NOT_FOUND, SHUTDOWN_TIMEOUT
+from .pipe import Pipe, error_to_message, run_driving_pipe
 from .tokenmanager import TokenManager
-from .pipe import Pipe, run_driving_pipe, error_to_message
 from .util import DeprecationWarning
-from . import interfaces
-from . import error
-from .numbers import INTERNAL_SERVER_ERROR, NOT_FOUND, CONTINUE, SHUTDOWN_TIMEOUT
-from .config import TransportParameters
-
-import warnings
-import logging
 
 
 class Context(interfaces.RequestProvider):
@@ -565,7 +563,7 @@ class Context(interfaces.RequestProvider):
                     request_message
                 )
                 request_interface.request(pipe)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 pipe.add_exception(e)
                 return
 
@@ -643,7 +641,7 @@ class BaseUnicastRequest(BaseRequest):
             return await self.response
         except error.RenderableError as e:
             return e.to_message()
-        except Exception:
+        except Exception:  # noqa: BLE001
             return Message(code=INTERNAL_SERVER_ERROR)
 
 
@@ -927,10 +925,13 @@ class BlockwiseRequest(BaseUnicastRequest, interfaces.Request):
             # store for future blocks to ensure that the next blocks will be
             # sent from the same source address (in the UDP case; for many
             # other transports it won't matter). carrying along locally set block size limitation
-            if (
-                app_request.remote.maximum_block_size_exp
-                < blockresponse.remote.maximum_block_size_exp
+            if (  # noqa: PLR1730
+                blockresponse.remote.maximum_block_size_exp
+                < app_request.remote.maximum_block_size_exp
             ):
+                # The request's value has been set to deviate from the default,
+                # so we can do that to the follow-up remote as well. (Not all
+                # remotes allow customizing this).
                 blockresponse.remote.maximum_block_size_exp = (
                     app_request.remote.maximum_block_size_exp
                 )
@@ -1069,7 +1070,7 @@ class BlockwiseRequest(BaseUnicastRequest, interfaces.Request):
             weak_observation().error(error.ObservationCancelled())
         except asyncio.CancelledError:
             return
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             weak_observation().error(e)
         finally:
             # We generally avoid idempotent cancellation, but we may have

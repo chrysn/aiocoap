@@ -35,8 +35,8 @@ property alone.
 from collections import namedtuple
 from functools import wraps
 
-from .. import interfaces, credentials, edhoc, oscore
-from ..numbers import UNAUTHORIZED, MAX_REGULAR_BLOCK_SIZE_EXP
+from .. import credentials, edhoc, interfaces, oscore
+from ..numbers import MAX_REGULAR_BLOCK_SIZE_EXP, UNAUTHORIZED
 
 
 def _requires_ua(f):
@@ -156,9 +156,7 @@ class TransportOSCORE(interfaces.RequestInterface):
             return None
 
         # FIXME: it'd be better to have a "get me credentials *of this type* if they exist"
-        if isinstance(secctx, oscore.CanProtect) or isinstance(
-            secctx, edhoc.EdhocCredentials
-        ):
+        if isinstance(secctx, (oscore.CanProtect, edhoc.EdhocCredentials)):
             self.log.debug(
                 "Selecting OSCORE transport based on context %r for new request %r",
                 secctx,
@@ -179,7 +177,7 @@ class TransportOSCORE(interfaces.RequestInterface):
             _tasks.remove(t)
             try:
                 t.result()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _request.add_exception(e)
 
         t.add_done_callback(done)

@@ -63,17 +63,17 @@ which utilizes the browser's WebSocket API.
 
 from __future__ import annotations
 
-from typing import Dict, List
-from collections import namedtuple
 import asyncio
 import functools
 import http
 import weakref
+from collections import namedtuple
 
-from aiocoap import Message, interfaces, ABORT, util, error
+from aiocoap import ABORT, Message, error, interfaces, util
 from aiocoap.transports import rfc8323common
-from ..credentials import CredentialsMap
+
 from .. import defaults
+from ..credentials import CredentialsMap
 from ..message import Direction
 
 if not defaults.is_pyodide:
@@ -230,10 +230,10 @@ class WSRemote(rfc8323common.RFC8323Remote, interfaces.EndpointAddress):
 
 
 class WSPool(interfaces.TokenInterface):
-    _outgoing_starting: Dict[PoolKey, asyncio.Task]
-    _pool: Dict[PoolKey, WSRemote]
+    _outgoing_starting: dict[PoolKey, asyncio.Task]
+    _pool: dict[PoolKey, WSRemote]
 
-    _servers: List[websockets.asyncio.server.Server]
+    _servers: list[websockets.asyncio.server.Server]
 
     def __init__(self, tman, log, loop) -> None:
         self.loop = loop

@@ -6,14 +6,14 @@
 Common errors for the aiocoap library
 """
 
-import warnings
 import abc
 import errno
-from typing import Optional
 import ipaddress
+import warnings
+from typing import Optional
 
-from .numbers import codes
 from . import util
+from .numbers import codes
 from .util import DeprecationWarning
 
 
@@ -277,7 +277,7 @@ class NetworkError(HelpfulError):
                     # Else, we can't help because we don't have access to the
                     # name resolution result. This could all still be enhanced
                     # by threading along the information somewhere.
-                except Exception:
+                except (ValueError, AttributeError):
                     # This is not the point to complain about bugs, just give a more generic error.
                     pass
 

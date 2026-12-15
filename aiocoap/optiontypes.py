@@ -135,7 +135,7 @@ class TypedOption(OptionType, metaclass=abc.ABCMeta):
         value (anticipating that encoding an unsuitable value would otherwise
         fail at a hard-to-debug location)."""
         if not isinstance(value, self.type):
-            raise ValueError(
+            raise ValueError(  # noqa: TRY004 (breaking change)
                 "Setting values of type %s is not supported on this option"
                 % type(value)
             )

@@ -26,13 +26,10 @@ dispatch requests based on the Uri-Path header.
 import hashlib
 import warnings
 
-from . import message
-from . import meta
-from . import error
-from . import interfaces
-from .numbers.contentformat import ContentFormat
-from .numbers.codes import Code
+from . import error, interfaces, message, meta
 from .numbers import uri_path_abbrev
+from .numbers.codes import Code
+from .numbers.contentformat import ContentFormat
 from .pipe import Pipe
 from .util import DeprecationWarning
 from .util.linkformat import Link, LinkFormat
@@ -153,7 +150,7 @@ class Resource(_ExposesWellknownAttributes, interfaces.Resource):
 
 class ObservableResource(Resource, interfaces.ObservableResource):
     def __init__(self):
-        super(ObservableResource, self).__init__()
+        super().__init__()
         self._observations = set()
 
     async def add_observation(self, request, serverobservation):
@@ -178,7 +175,7 @@ class ObservableResource(Resource, interfaces.ObservableResource):
             o.trigger(response)
 
     def get_link_description(self):
-        link = super(ObservableResource, self).get_link_description()
+        link = super().get_link_description()
         link["obs"] = None
         return link
 
@@ -272,16 +269,18 @@ class WKCResource(Resource):
 
             if k in ("rt", "if", "ct"):
                 filters.append(
-                    lambda link: any(
+                    lambda link, k=k: any(
                         matchexp(part)
                         for part in (" ".join(getattr(link, k, ()))).split(" ")
                     )
                 )
             elif k in ("href",):  # x.href is single valued
-                filters.append(lambda link: matchexp(getattr(link, k)))
+                filters.append(lambda link, k=k: matchexp(getattr(link, k)))
             else:
                 filters.append(
-                    lambda link: any(matchexp(part) for part in getattr(link, k, ()))
+                    lambda link, k=k: any(
+                        matchexp(part) for part in getattr(link, k, ())
+                    )
                 )
 
         while filters:
@@ -427,7 +426,7 @@ class Site(interfaces.ObservableResource, PathCapable):
 
     def add_resource(self, path, resource):
         if isinstance(path, str):
-            raise ValueError("Paths should be tuples or lists of strings")
+            raise ValueError("Paths should be tuples or lists of strings")  # noqa: TRY004 (breaking change)
         if isinstance(resource, PathCapable):
             self._subsites[tuple(path)] = resource
         else:

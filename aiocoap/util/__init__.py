@@ -19,10 +19,10 @@ API even in the limited fashion stated above.
     aiocoap.util.*
 """
 
-import urllib.parse
-from warnings import warn
 import enum
 import sys
+import urllib.parse
+from warnings import warn
 
 
 class ExtensibleEnumMeta(enum.EnumMeta):

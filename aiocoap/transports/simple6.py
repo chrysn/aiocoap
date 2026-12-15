@@ -37,12 +37,11 @@ transport is unavailable due to platform limitations.
 """
 
 import asyncio
-from collections import OrderedDict
 import socket
-from typing import Tuple
+from collections import OrderedDict
 
-from aiocoap import error
-from aiocoap import interfaces
+from aiocoap import error, interfaces
+
 from ..numbers import COAP_PORT, constants
 from ..util import hostportjoin
 from .generic_udp import GenericMessageInterface
@@ -95,7 +94,6 @@ class _Connection(asyncio.DatagramProtocol, interfaces.EndpointAddress):
 
     # statically initialized in init
     hostinfo = None
-    uri_base = None
     uri_base = property(lambda self: "coap://" + self.hostinfo)
 
     @property
@@ -200,7 +198,7 @@ class _DatagramClientSocketpoolSimple6:
     # and the Protocol can even send new packages via the address
     def __init__(self, loop, mi: "GenericMessageInterface"):
         # using an OrderedDict to implement an LRU cache as it's suitable for that purpose according to its documentation
-        self._sockets: OrderedDict[Tuple[str, int], _Connection] = OrderedDict()
+        self._sockets: OrderedDict[tuple[str, int], _Connection] = OrderedDict()
 
         self._loop = loop
         self._message_interface = mi

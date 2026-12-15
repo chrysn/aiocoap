@@ -21,36 +21,35 @@ Known Caveats:
 .. _RFC9176: https://datatracker.ietf.org/doc/html/rfc9176
 """
 
+import argparse
+import asyncio
+import itertools
+import logging
 import string
 import sys
-import logging
-import asyncio
-import argparse
 from urllib.parse import urljoin
-import itertools
 
 import aiocoap
-from aiocoap.resource import (
-    Site,
-    Resource,
-    ObservableResource,
-    PathCapable,
-    WKCResource,
-    link_format_to_message,
-)
-from aiocoap.proxy.server import Proxy
-from aiocoap.util.cli import AsyncCLIDaemon
+import aiocoap.proxy.server
 import aiocoap.util.uri
 from aiocoap import error
 from aiocoap.cli.common import (
     add_server_arguments,
-    server_context_from_arguments,
     add_verbosity_arguments,
+    server_context_from_arguments,
     set_up_logging,
 )
-from aiocoap.numbers import codes, ContentFormat
-import aiocoap.proxy.server
-
+from aiocoap.numbers import ContentFormat, codes
+from aiocoap.proxy.server import Proxy
+from aiocoap.resource import (
+    ObservableResource,
+    PathCapable,
+    Resource,
+    Site,
+    WKCResource,
+    link_format_to_message,
+)
+from aiocoap.util.cli import AsyncCLIDaemon
 from aiocoap.util.linkformat import Link, LinkFormat, parse
 
 from ..util.linkformat import link_header

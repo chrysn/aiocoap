@@ -7,24 +7,23 @@
 import abc
 import enum
 import io
-from pathlib import Path
-import random
-from typing import Optional, Dict, Literal
 import os
+import random
+from pathlib import Path
+from typing import Literal, Optional
 
 import cbor2
 import lakers
 
-from . import oscore, credentials, error
-from . import Message
+from . import Message, credentials, error, oscore
 from .numbers import POST
 from .numbers.eaditem import EADLabel, grease_labels
 
 
 def load_cbor_or_edn(filename: Path):
     """Common heuristic for whether something is CBOR or EDN"""
-    import cbor_diag
     import cbor2
+    import cbor_diag
 
     with filename.open("rb") as binary:
         try:
@@ -140,7 +139,7 @@ class CoseKeyForEdhoc:
 
     def as_ccs(
         self, kid: Optional[bytes], subject: Optional[str]
-    ) -> Dict[Literal[14], dict]:
+    ) -> dict[Literal[14], dict]:
         """Given a key, generate a corresponding KCCS"""
 
         from cryptography.hazmat.primitives.asymmetric import ec
@@ -596,7 +595,7 @@ class EdhocResponderContext(_EdhocContextBase):
             return self
 
     def find_all_used_contextless_oscore_kid(self) -> set[bytes]:
-        return set((self.recipient_id,))
+        return {self.recipient_id}
 
     def protect(self, *args, **kwargs):
         if self._incomplete:

@@ -2,10 +2,10 @@
 #
 # SPDX-License-Identifier: MIT
 
-from .. import socknumbers
-
 from asyncio import BaseProtocol
 from asyncio.transports import BaseTransport
+
+from .. import socknumbers
 
 
 class RecvmsgDatagramProtocol(BaseProtocol):
@@ -75,7 +75,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
         # always valid while the transport is around (and the weakref is really
         # only used to break up the reference cycles to ensure the GC is not
         # needed here).
-        def rr(s=weakref.ref(self)):
+        def rr(s=weakref.ref(self)):  # noqa: B008 (every reference counts)
             s()._read_ready()
 
         loop.call_soon(loop.add_reader, self.__sock_fileno, rr)
@@ -119,7 +119,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
                     pass  # workaround for https://bitbucket.org/pypy/pypy/issues/2649/recvmsg-with-empty-err-queue-raises-odd
                 else:
                     self._protocol.error_received(exc)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self._fatal_error(exc, "Fatal read error on datagram transport")
             else:
                 self._protocol.datagram_errqueue_received(data, ancdata, flags, addr)
@@ -133,7 +133,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
             pass
         except OSError as exc:
             self._protocol.error_received(exc)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self._fatal_error(exc, "Fatal read error on datagram transport")
         else:
             self._protocol.datagram_msg_received(data, ancdata, flags, addr)
@@ -145,7 +145,7 @@ class RecvmsgSelectorDatagramTransport(BaseTransport):
         except OSError as exc:
             self._protocol.error_received(exc)
             return
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self._fatal_error(exc, "Fatal write error on datagram transport")
             return
 
@@ -171,7 +171,7 @@ async def create_recvmsg_datagram_endpoint(loop, factory, sock):
     try:
         await waiter
     # see https://github.com/PyCQA/pycodestyle/issues/703
-    except:  # noqa: E722
+    except:
         transport.close()
         raise
 

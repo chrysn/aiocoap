@@ -13,8 +13,8 @@ properties, see the `OptionNumber` class for details.
 
 import warnings
 
-from ..util import ExtensibleIntEnum
 from .. import optiontypes
+from ..util import ExtensibleIntEnum
 
 
 class OptionNumber(ExtensibleIntEnum):

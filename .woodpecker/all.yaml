@@ -68,7 +68,7 @@ steps:
   # pypy tests are split b/c they are relatively slow on their own.
 
   test:pypy-allextras:
-    image: docker.io/pypy:3
+    image: docker.io/pypy:3.11-7.3.23-trixie
     depends_on: [env, test:3.13-minimal]
     environment:
       TOXENV: "pypy3-allextras"
@@ -79,7 +79,7 @@ steps:
       - tox
 
   test:pypy-noextras:
-    image: docker.io/pypy:3
+    image: docker.io/pypy:3.11-7.3.23-trixie
     depends_on: [env, test:3.13-minimal]
     environment:
       TOXENV: "pypy3-noextras"
@@ -90,7 +90,7 @@ steps:
       - tox
 
   test:pypy-simpleudp:
-    image: docker.io/pypy:3
+    image: docker.io/pypy:3.11-7.3.23-trixie
     depends_on: [env, test:3.13-minimal]
     environment:
       TOXENV: "pypy3-simpleudp"
@@ -164,7 +164,21 @@ steps:
       - tox --skip-env '^py31[^4]'
 
   test:pyodide-firefox:
-    image: docker.io/python:3
+    # Making version match pyodide's; otherwise, something mismatches between
+    # outer and inner tests and we get:
+    # FAILED tests/pyodide/test_pyodide.py::test_pyodidebasic[firefox] - pytest_pyodide.runner.JavascriptException: PythonError: Traceback (most recent call last):
+    #   File "/lib/python314.zip/_pyodide/_base.py", line 619, in eval_code_async
+    #     await CodeRunner(
+    #     ...<10 lines>...
+    #     .run_async(globals, locals)
+    #   File "/lib/python314.zip/_pyodide/_base.py", line 422, in run_async
+    #     await coroutine
+    #   File "<exec>", line 27, in <module>
+    #   File "<exec>", line 11, in __tmp
+    #   File "<string>", line 109, in run_in_pyodide_main
+    #   File "<string>", line 96, in decode
+    # TypeError: Import constructor takes at most 1 positional argument
+    image: docker.io/python:3.14
     depends_on: [env, test:3.13-minimal]
     commands:
       - . ./envvars

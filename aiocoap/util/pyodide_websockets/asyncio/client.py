@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: MIT
 
 import asyncio
-from .connection import Connection
+
 from .. import exceptions
+from .connection import Connection
 
 
 class ClientConnection(Connection):

@@ -7,8 +7,8 @@ of ways to determine eg. the estimated round trip time). Some parameters are
 invented here for practical purposes of the implementation (eg.
 DEFAULT_BLOCK_SIZE_EXP, EMPTY_ACK_DELAY)."""
 
-import warnings
 import string
+import warnings
 
 from ..util import DeprecationWarning
 

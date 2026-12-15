@@ -9,17 +9,18 @@ or the installation documentation).
 
 Run it as `python3 -m aiocoap.cli.defaults`."""
 
-import socket
-import sys
-from aiocoap.meta import version
-from aiocoap.defaults import (
-    has_reuse_port,
-    get_default_clienttransports,
-    get_default_servertransports,
-    missing_module_functions,
-)
 import argparse
 import os
+import socket
+import sys
+
+from aiocoap.defaults import (
+    get_default_clienttransports,
+    get_default_servertransports,
+    has_reuse_port,
+    missing_module_functions,
+)
+from aiocoap.meta import version
 
 
 def describe_ai_addrconfig_v6():

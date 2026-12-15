@@ -4,9 +4,9 @@
 
 """Helper module around getaddrinfo shortcomings"""
 
-import socket
-import itertools
 import errno
+import itertools
+import socket
 
 
 async def getaddrinfo_routechecked(loop, log, host, port):

@@ -15,12 +15,13 @@ from __future__ import annotations
 import abc
 import asyncio
 import warnings
+from collections.abc import Callable
+from typing import Optional
 
-from aiocoap.pipe import Pipe
 from aiocoap.numbers.constants import MAX_REGULAR_BLOCK_SIZE_EXP
-from .util import DeprecationWarning
+from aiocoap.pipe import Pipe
 
-from typing import Optional, Callable
+from .util import DeprecationWarning
 
 
 class MessageInterface(metaclass=abc.ABCMeta):

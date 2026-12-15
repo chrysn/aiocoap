@@ -28,9 +28,10 @@ Submodules are described in the :doc:`the API overview <../api>`.
 
 import numbers
 
+from .message import Message, NoResponse
+
 # flake8 doesn't see through the global re-export
 from .numbers import *  # noqa: F401, F403
-from .message import Message, NoResponse
 from .protocol import Context
 
 __all__ = numbers.__all__ + ["Message", "NoResponse", "Context"]

@@ -5,15 +5,13 @@
 """Client components for registering with a resource-directory server"""
 
 import asyncio
-from urllib.parse import urljoin, urlparse
 import logging
-
 from socket import getfqdn
-
-from ...util.linkformat import link_header
+from urllib.parse import urljoin, urlparse
 
 from ...message import Message
-from ...numbers import GET, POST, DELETE, SERVICE_UNAVAILABLE, NOT_FOUND
+from ...numbers import DELETE, GET, NOT_FOUND, POST, SERVICE_UNAVAILABLE
+from ...util.linkformat import link_header
 
 __all__ = ["Registerer"]
 
@@ -167,7 +165,7 @@ class Registerer:
                 )
 
         if len(addresses) > 1:
-            self.log.warn(
+            self.log.warning(
                 "More than one registration interface found, picking the first"
             )
 
@@ -271,7 +269,6 @@ class Registerer:
             await self._run_inner(obtain)
         except asyncio.CancelledError:
             self._set_state("cancelled")
-            pass
         except self._UnrecoverableError as e:
             self._set_state("failed")
             self.log.error("Aborting RD discovery: %s", e.args[0])

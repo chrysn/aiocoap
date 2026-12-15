@@ -11,41 +11,38 @@ the larger aiocoap stack of having a context or requests; that's what
 
 from __future__ import annotations
 
-from collections import namedtuple
-import io
-import json
+import abc
 import binascii
+import json
+import logging
 import os
 import os.path
-import tempfile
-import abc
-from typing import Optional, List, Any, Tuple
 import secrets
+import tempfile
 import warnings
-import logging
+from collections import namedtuple
+from typing import Any, Optional
 
-from aiocoap.message import Message, Direction
-from aiocoap.util import cryptography_additions, deprecation_getattr, Sentinel
-from aiocoap.numbers import GET, POST, FETCH, CHANGED, UNAUTHORIZED, CONTENT
-from aiocoap import error
-from . import credentials
-from .util import DeprecationWarning
-from aiocoap.defaults import log_secret
-
-from cryptography.hazmat.primitives.ciphers import aead
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from cryptography.hazmat.primitives import ciphers, hashes
-import cryptography.hazmat.backends
+import cbor2 as cbor
 import cryptography.exceptions
-from cryptography.hazmat.primitives import asymmetric, serialization
+import cryptography.hazmat.backends
+import filelock
+from cryptography.hazmat.primitives import asymmetric, ciphers, hashes, serialization
 from cryptography.hazmat.primitives.asymmetric.utils import (
     decode_dss_signature,
     encode_dss_signature,
 )
+from cryptography.hazmat.primitives.ciphers import aead
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-import cbor2 as cbor
+from aiocoap import error
+from aiocoap.defaults import log_secret
+from aiocoap.message import Direction, Message
+from aiocoap.numbers import CHANGED, CONTENT, FETCH, GET, POST, UNAUTHORIZED
+from aiocoap.util import Sentinel, cryptography_additions, deprecation_getattr
 
-import filelock
+from . import credentials
+from .util import DeprecationWarning
 
 # Logger through which log events from cryptographic operations (both inside
 # the primitives and around key derivation) are traced.
@@ -456,7 +453,7 @@ class AlgorithmCountersign(metaclass=abc.ABCMeta):
         """Verify a signature in analogy to sign"""
 
     @abc.abstractmethod
-    def generate_with_ccs(self) -> Tuple[Any, bytes]:
+    def generate_with_ccs(self) -> tuple[Any, bytes]:
         """Return a usable private key along with a CCS describing it"""
 
     @abc.abstractmethod
@@ -554,7 +551,7 @@ class Ed25519(AlgorithmCountersign):
             encryption_algorithm=serialization.NoEncryption(),
         )
 
-    def generate_with_ccs(self) -> Tuple[Any, bytes]:
+    def generate_with_ccs(self) -> tuple[Any, bytes]:
         private = self._generate()
         public = self.public_from_private(private)
 
@@ -688,7 +685,7 @@ class ECDSA_SHA256_P256(AlgorithmCountersign, AlgorithmStaticStatic):
     def _generate(self):
         return asymmetric.ec.generate_private_key(asymmetric.ec.SECP256R1())
 
-    def generate_with_ccs(self) -> Tuple[Any, bytes]:
+    def generate_with_ccs(self) -> tuple[Any, bytes]:
         private = self._generate()
         public = self.public_from_private(private)
         # FIXME: Deduplicate with edhoc.py
@@ -770,7 +767,7 @@ class BaseSecurityContext:
 
     # Authentication information carried with this security context; managed
     # externally by whatever creates the security context.
-    authenticated_claims: List[str] = []
+    authenticated_claims: list[str] = []
 
     #: AEAD algorithm. This may be None if it is not set in an OSCORE group context.
     alg_aead: Optional[AeadAlgorithm]
@@ -840,7 +837,7 @@ class BaseSecurityContext:
         if request_id.request_hash is not None:
             class_i_options = Message(request_hash=request_id.request_hash).opt.encode()
 
-        algorithms: List[int | str | None] = [
+        algorithms: list[int | str | None] = [
             None if self.alg_aead is None else self.alg_aead.value
         ]
         if isinstance(self, ContextWhereExternalAadIsGroup):
@@ -1575,11 +1572,9 @@ class SecurityContextUtils(BaseSecurityContext):
                 "At least alg_aead or alg_group_enc needs to be set on a context."
             )
             out_bytes = max(
-                (
-                    a.iv_bytes
-                    for a in [self.alg_aead, getattr(self, "alg_group_enc", None)]
-                    if a is not None
-                )
+                a.iv_bytes
+                for a in [self.alg_aead, getattr(self, "alg_group_enc", None)]
+                if a is not None
             )
         elif out_type == "SEKey":
             assert isinstance(self, GroupContext) and self.alg_group_enc is not None, (
@@ -1624,7 +1619,7 @@ class SecurityContextUtils(BaseSecurityContext):
         ]
         return self._kdf_lowlevel(salt, ikm, info, out_bytes)
 
-    def _kdf_lowlevel(self, salt: bytes, ikm: bytes, info: list, l: int) -> bytes:  # noqa: E741 (signature follows RFC definition)
+    def _kdf_lowlevel(self, salt: bytes, ikm: bytes, info: list, l: int) -> bytes:
         """The HKDF function as used in RFC8613 and oscore-groupcomm (notated
         there as ``something = HKDF(...)``
 
@@ -1860,7 +1855,7 @@ class FilesystemSecurityContext(
         try:
             self.lockfile.acquire(timeout=1)
         # see https://github.com/PyCQA/pycodestyle/issues/703
-        except:  # noqa: E722
+        except:
             # No lock, no loading, no need to fail in __del__
             self.lockfile = None
             raise
@@ -1991,7 +1986,7 @@ class FilesystemSecurityContext(
         # This can be relaxed when there is a defined shutdown sequence for
         # security contexts that's triggered from the general context shutdown
         # -- but right now, there isn't.
-        with io.open(tmphand, "wb") as tmpfile:
+        with open(tmphand, "wb") as tmpfile:
             tmpfile.write(json.dumps(data).encode("utf8"))
             tmpfile.flush()
             os.fsync(tmpfile.fileno())
@@ -2077,7 +2072,7 @@ class FilesystemSecurityContext(
         )
 
     def find_all_used_contextless_oscore_kid(self) -> set[bytes]:
-        return set((self.recipient_id,))
+        return {self.recipient_id}
 
 
 class GroupContext(ContextWhereExternalAadIsGroup, BaseSecurityContext):
@@ -2682,9 +2677,6 @@ class _DeterministicUnprotectProtoAspect(
         return self.groupcontext
 
     def _get_recipient_key(self, protected_message, algorithm):
-        logging.critical(
-            "Deriving recipient key for protected message %s", protected_message
-        )
         return self._kdf(
             self.groupcontext.recipient_keys[self.recipient_id],
             protected_message.opt.request_hash,

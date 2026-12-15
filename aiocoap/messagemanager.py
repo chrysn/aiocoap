@@ -12,14 +12,14 @@ be split into dedicated classes.
 import asyncio
 import functools
 import random
-from typing import Callable, Dict, List, Tuple, Optional
+from collections.abc import Callable
+from typing import Optional
 
-from . import error
-from . import interfaces
+from . import error, interfaces
 from .interfaces import EndpointAddress
 from .message import Message
-from .numbers.types import CON, ACK, RST, NON
 from .numbers.codes import EMPTY
+from .numbers.types import ACK, CON, NON, RST
 
 
 class MessageManager(interfaces.TokenInterface, interfaces.MessageManager):
@@ -44,22 +44,22 @@ class MessageManager(interfaces.TokenInterface, interfaces.MessageManager):
         self.message_id = random.randint(0, 65535)
         #: Tracker of recently received messages (by remote and message ID).
         #: Maps them to a response message when one is already known.
-        self._recent_messages: Dict[Tuple[EndpointAddress, int], Optional[Message]] = {}
+        self._recent_messages: dict[tuple[EndpointAddress, int], Optional[Message]] = {}
         #: Active exchanges i.e. sent CON messages (remote, message-id):
         #: (messageerror_monitor monitor, cancellable timeout)
-        self._active_exchanges: Dict[
-            Tuple[EndpointAddress, int], Tuple[Callable[[], None], asyncio.Handle]
+        self._active_exchanges: dict[
+            tuple[EndpointAddress, int], tuple[Callable[[], None], asyncio.Handle]
         ] = {}
         #: Per-remote list of (backlogged package, messageerror_monitor)
         #: tuples (keys exist iff there is an active_exchange with that node)
-        self._backlogs: Dict[
-            EndpointAddress, List[Tuple[Message, Callable[[], None]]]
+        self._backlogs: dict[
+            EndpointAddress, list[tuple[Message, Callable[[], None]]]
         ] = {}
 
         #: Maps pending remote/token combinations to the MID a response can be
         #: piggybacked on, and the timeout that should be cancelled if it is.
-        self._piggyback_opportunities: Dict[
-            Tuple[EndpointAddress, bytes], Tuple[int, asyncio.TimerHandle]
+        self._piggyback_opportunities: dict[
+            tuple[EndpointAddress, bytes], tuple[int, asyncio.TimerHandle]
         ] = {}
 
         self.log = token_manager.log

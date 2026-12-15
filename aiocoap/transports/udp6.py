@@ -61,29 +61,25 @@ and the options can not be added easily to your platform, consider using the
 import asyncio
 import contextvars
 import errno
+import ipaddress
 import os
 import socket
-import ipaddress
 import struct
 import weakref
 from collections import namedtuple
 
+from .. import defaults, error, interfaces
 from ..config import TransportParameters
-from ..message import Message, Direction
-from ..numbers import constants
-from .. import defaults
-from .. import error
-from .. import interfaces
-from ..numbers import COAP_PORT
+from ..message import Direction, Message
+from ..numbers import COAP_PORT, constants
+from ..util import hostportjoin, hostportsplit, socknumbers
+from ..util.asyncio.getaddrinfo_addrconfig import (
+    getaddrinfo_routechecked as getaddrinfo,
+)
 from ..util.asyncio.recvmsg import (
     RecvmsgDatagramProtocol,
     create_recvmsg_datagram_endpoint,
 )
-from ..util.asyncio.getaddrinfo_addrconfig import (
-    getaddrinfo_routechecked as getaddrinfo,
-)
-from ..util import hostportjoin, hostportsplit
-from ..util import socknumbers
 
 """The `struct in6_pktinfo` from RFC3542"""
 _in6_pktinfo = struct.Struct("16sI")
@@ -177,7 +173,7 @@ class UDP6EndpointAddress(interfaces.EndpointAddress):
         if self.sockaddr[3] != 0:
             try:
                 scopepart = "%" + socket.if_indextoname(self.sockaddr[3])
-            except Exception:  # could be an OS error, could just be that there is no function of this name, as it is on Android
+            except (OSError, NameError):  # NameError on Android
                 scopepart = "%" + str(self.sockaddr[3])
         else:
             scopepart = ""
@@ -195,7 +191,7 @@ class UDP6EndpointAddress(interfaces.EndpointAddress):
         else:
             try:
                 interface = "%" + socket.if_indextoname(interface)
-            except Exception as e:
+            except (OSError, NameError) as e:  # NameError on Android
                 interface = "%%%d(%s)" % (interface, e)
 
         return "%s%s" % (self._strip_v4mapped(addr), interface)
@@ -450,10 +446,12 @@ class MessageInterfaceUDP6(RecvmsgDatagramProtocol, interfaces.MessageInterface)
                                 log.warning("Could not join IPv6 multicast group")
 
                         else:
-                            raise RuntimeError("Unknown address format")
+                            raise RuntimeError("Unknown address format")  # noqa: TRY004 (breaking change)
 
                     transport, protocol = await create_recvmsg_datagram_endpoint(
-                        loop, lambda: cls(bind=address, log=log, loop=loop), sock=sock
+                        loop,
+                        lambda address=address: cls(bind=address, log=log, loop=loop),
+                        sock=sock,
                     )
 
                     await protocol.ready
@@ -585,8 +583,9 @@ class MessageInterfaceUDP6(RecvmsgDatagramProtocol, interfaces.MessageInterface)
 
         sockaddr = ip, port, flowinfo, scopeid
         result = UDP6EndpointAddress(sockaddr, self, pktinfo=local)
-        if request.remote.maximum_block_size_exp < result.maximum_block_size_exp:
-            result.maximum_block_size_exp = request.remote.maximum_block_size_exp
+        result.maximum_block_size_exp = min(
+            result.maximum_block_size_exp, request.remote.maximum_block_size_exp
+        )
         return result
 
     #

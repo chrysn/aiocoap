@@ -43,16 +43,16 @@ shown during client shutdown.
 """
 
 import asyncio
-import weakref
 import functools
 import time
 import warnings
+import weakref
 
-from ..util import hostportjoin, hostportsplit
-from ..message import Message
-from .. import interfaces, error
-from ..numbers import COAPS_PORT
+from .. import error, interfaces
 from ..credentials import CredentialsMissingError
+from ..message import Message
+from ..numbers import COAPS_PORT
+from ..util import hostportjoin, hostportsplit
 
 # tinyDTLS passes address information around in its session data, but the way
 # it's used here that will be ignored; this is the data that is sent to / read
@@ -226,7 +226,7 @@ class DTLSClientConnection(interfaces.EndpointAddress):
 
             return
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self.coaptransport.ctx.dispatch_error(e, self)
         finally:
             if self._queue is None:
@@ -295,7 +295,7 @@ class DTLSClientConnection(interfaces.EndpointAddress):
         # ignoring recipient: it's only _SENTINEL_*
         try:
             t = self._transport
-        except Exception:
+        except Exception:  # noqa: BLE001
             # tinydtls sends callbacks very very late during shutdown (ie.
             # `hasattr` and `AttributeError` are all not available any more,
             # and even if the DTLSClientConnection class had a ._transport, it

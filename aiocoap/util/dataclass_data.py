@@ -43,10 +43,10 @@ Components
 """
 
 import dataclasses
-import types
-from typing import Self, Union, Optional
-from pathlib import Path
 import sys
+import types
+from pathlib import Path
+from typing import Optional, Self, Union
 
 
 class LoadStoreClass:
@@ -169,8 +169,8 @@ class LoadStoreClass:
                     data = yaml.safe_load(opened)
             case ".diag" | ".edn":
                 try:
-                    import cbor_diag
                     import cbor2
+                    import cbor_diag
                 except ImportError:
                     raise ValueError(
                         "Loading configuration from CBOR EDN (Diagnostic Notation) files requires the `cbor-diag` and `cbor2` packages installed."

@@ -20,18 +20,18 @@ its items. When that happens, it should be split out of aiocoap.
 
 # Re-exporting because aiocoap.transports.ws otherwise has a hard time getting
 # the import right
-from . import asyncio as asyncio, exceptions as exceptions
+from . import asyncio as asyncio
+from . import exceptions as exceptions
 
 
 async def connect(
     uri, subprotocols=None, ping_interval=20, ssl=None
 ) -> asyncio.connection.Connection:
-    from pyodide.ffi.wrappers import add_event_listener
-
     # FIXME: If this fails, we're not running in a browser but in node or
     # similar. Can and should we detect this in defaults and not use the shim
     # in this case?
     from js import WebSocket
+    from pyodide.ffi.wrappers import add_event_listener
 
     if ssl is not None:
         raise ValueError("SSL can not be configured within the browser WebSocket API")

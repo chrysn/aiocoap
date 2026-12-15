@@ -9,10 +9,9 @@ portions of their code"""
 
 import asyncio
 from typing import Optional
-from aiocoap import Message
-from aiocoap import optiontypes, util
-from aiocoap.numbers.codes import CSM, PING, PONG, RELEASE, ABORT
-from aiocoap import error
+
+from aiocoap import Message, error, optiontypes, util
+from aiocoap.numbers.codes import ABORT, CSM, PING, PONG, RELEASE
 
 
 class CloseConnection(Exception):

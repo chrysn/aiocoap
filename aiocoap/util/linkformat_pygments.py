@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: MIT
 
-from pygments import token, lexers
+# Lexers are just set up that way.
+# ruff: noqa: RUF012
+
+from pygments import lexers, token
 from pygments.lexer import RegexLexer, bygroups
 
 __all__ = ["LinkFormatLexer"]

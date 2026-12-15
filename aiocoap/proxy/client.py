@@ -4,10 +4,9 @@
 
 import warnings
 
-from ..message import UndecidedRemote
 from .. import interfaces
-
-from ..util import hostportsplit, DeprecationWarning
+from ..message import UndecidedRemote
+from ..util import DeprecationWarning, hostportsplit
 
 
 class ProxyForwarder(interfaces.RequestProvider):
@@ -34,7 +33,7 @@ class ProxyForwarder(interfaces.RequestProvider):
 
     def request(self, message, **kwargs):
         if not isinstance(message.remote, UndecidedRemote):
-            raise ValueError(
+            raise ValueError(  # noqa: TRY004 (breaking change; also, likely rather RuntimeError)
                 "Message already has a configured "
                 "remote, set .opt.uri_{host,port} instead of remote"
             )

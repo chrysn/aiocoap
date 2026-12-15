@@ -4,25 +4,25 @@
 
 """a plain CoAP proxy that can work both as forward and as reverse proxy"""
 
-import sys
 import argparse
+import sys
 
 import aiocoap
+from aiocoap.cli.common import (
+    add_server_arguments,
+    add_verbosity_arguments,
+    server_context_from_arguments,
+    set_up_logging,
+)
 from aiocoap.proxy.server import (
     ForwardProxyWithPooledObservations,
-    ProxyWithPooledObservations,
     NameBasedVirtualHost,
+    ProxyWithPooledObservations,
     SubdomainVirtualHost,
     SubresourceVirtualHost,
     UnconditionalRedirector,
 )
 from aiocoap.util.cli import AsyncCLIDaemon
-from aiocoap.cli.common import (
-    add_server_arguments,
-    server_context_from_arguments,
-    add_verbosity_arguments,
-    set_up_logging,
-)
 
 
 def build_parser():

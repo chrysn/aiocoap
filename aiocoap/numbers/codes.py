@@ -77,18 +77,18 @@ class Code(ExtensibleIntEnum):
 
     def is_request(self):
         """True if the code is in the request code range"""
-        return True if (self >= 1 and self < 32) else False
+        return bool(self >= 1 and self < 32)
 
     def is_response(self):
         """True if the code is in the response code range"""
-        return True if (self >= 64 and self < 192) else False
+        return bool(self >= 64 and self < 192)
 
     def is_signalling(self):
-        return True if self >= 224 else False
+        return self >= 224
 
     def is_successful(self):
         """True if the code is in the successful subrange of the response code range"""
-        return True if (self >= 64 and self < 96) else False
+        return bool(self >= 64 and self < 96)
 
     def can_have_payload(self):
         """True if a message with that code can carry a payload. This is not

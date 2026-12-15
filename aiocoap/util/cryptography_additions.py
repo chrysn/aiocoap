@@ -15,8 +15,8 @@ attacker can send arbitrarily (in the most dynamic situation, the keys are
 distributed through a KDC aka. group manager).
 """
 
-from cryptography.hazmat.primitives.asymmetric import ed25519, x25519
 from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ed25519, x25519
 
 
 def sk_to_curve25519(ed: ed25519.Ed25519PrivateKey) -> x25519.X25519PrivateKey:
@@ -50,8 +50,8 @@ def pk_to_curve25519(ed: ed25519.Ed25519PublicKey) -> x25519.X25519PublicKey:
     # This is libsodium's crypto_sign_ed25519_pk_to_curve25519 translated into
     # the Python module ge25519.
 
-    from ge25519 import ge25519, ge25519_p3
     from fe25519 import fe25519
+    from ge25519 import ge25519, ge25519_p3
 
     if ge25519.has_small_order(raw) != 0:
         raise RuntimeError("Doesn't thave small order")

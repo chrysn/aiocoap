@@ -9,11 +9,11 @@ by restrictively set file system permissions. While this is common practice
 with many tools in the UNIX world, it might be surprising to users coming from
 multi-factor environments."""
 
-import aiocoap.meta
-import aiocoap.defaults
-
 import argparse
 from pathlib import Path
+
+import aiocoap.defaults
+import aiocoap.meta
 
 
 def build_parser():
@@ -50,9 +50,10 @@ def main():
             f'Dependencies missing, consider installing aiocoap as "aiocoap[oscore]" or "aiocoap[all]". Missing modules: {", ".join(missmods)}'
         )
 
-    from aiocoap import edhoc
     import cbor2
     import cbor_diag
+
+    from aiocoap import edhoc
 
     if args.subcommand == "generate":
         try:

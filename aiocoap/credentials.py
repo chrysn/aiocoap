@@ -33,11 +33,9 @@ author is unaware of any existing CDDL Python implementation. That might also
 ease porting to platforms that don't support inspect like micropython does.
 """
 
-import re
 import inspect
-
-from typing import Optional, List, Tuple
-
+import re
+from typing import Optional
 
 """
 server: {
@@ -379,7 +377,7 @@ class CredentialsMap(dict):
 
         return all_kid
 
-    def find_edhoc_by_id_cred_peer(self, id_cred_peer) -> Tuple[bytes, List[str]]:
+    def find_edhoc_by_id_cred_peer(self, id_cred_peer) -> tuple[bytes, list[str]]:
         for label, item in self.items():
             if not hasattr(item, "find_edhoc_by_id_cred_peer"):
                 continue
@@ -389,8 +387,9 @@ class CredentialsMap(dict):
             if credential is not None:
                 return (credential, [label])
 
-        from . import edhoc
         import cbor2
+
+        from . import edhoc
 
         for label, item in self.items():
             if (

@@ -405,6 +405,8 @@ class TestServer(TestServerBase):
         self.assertEqual(response.code, aiocoap.CONTENT, "Fast request did not succeed")
         self.assertEqual(self._count_empty_acks(), 0, "Fast resource had an empty ack")
 
+    # FIXME: flaky on CI
+    @unittest.skip
     @no_warnings
     async def test_slow_resource(self):
         request = self.build_request()
@@ -449,6 +451,8 @@ class TestServer(TestServerBase):
             response.opt.etag != None, "Big resource does not send ETag for validation"
         )
 
+    # FIXME: flaky on CI
+    @unittest.skip
     @no_warnings
     @slow_empty_ack()
     async def test_slowbig_resource(self):

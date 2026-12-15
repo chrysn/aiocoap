@@ -5,9 +5,7 @@
 import functools
 import random
 
-from . import error
-from . import interfaces
-
+from . import error, interfaces
 from .pipe import Pipe
 
 
@@ -256,7 +254,7 @@ class TokenManager(interfaces.RequestInterface, interfaces.TokenManager):
             send_canceller = self.token_interface.send_message(
                 msg, lambda: request.add_exception(error.MessageError)
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             request.add_exception(e)
             return
 

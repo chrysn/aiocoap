@@ -129,6 +129,48 @@ ignore-words-list = [
     "AFAIR", # As Far As I Remember
     ]
 
+[tool.ruff]
+# changing that as little as possible, and `class Foo(object)` is not generally harmful.
+exclude = ["aiocoap/util/vendored/"]
+
+[tool.ruff.lint]
+ignore = [
+  # Come back when you can …
+  "UP031", # … make f-strings out of it
+  "B006", # … spot cases where this is obviously not causing any trouble
+  # And those would likely make sense to address, but need case-by-case attention:
+  "RUF059",
+  "SIM118",
+  "UP045", # looks like a no-brainer, but the credentials processing has it in odd places
+  "PLR1704",
+  # just like those (that got just some superficial vetting so far):
+  "SIM102",
+  "RUF022",
+  "PLW0406",
+  "PLR0402",
+  "RUF012",
+  "RUF100",
+  "PLW0120",
+  "TRY201",
+  "ASYNC230",
+  "B008",
+  "FURB136",
+  "SIM114",
+  "B012",
+  "PLE0704",
+  "SIM103",
+  "SIM115",
+  "RUF017",
+  "C408",
+  "C417",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The rationale for LOG015 applies to libraries, but those are standalone
+# tools; same for BLE001 unspecific exception catching.
+"aiocoap/cli/*" = ["LOG015", "BLE001"]
+"aiocoap/util/cli.py" = ["LOG015"]
+
 [tool.pytest.ini_options]
 # It's rather hard to convince setuptools to do out-of-source builds, and the
 # temporary ./aiocoap-{version}/ copy that setuptools creates during
