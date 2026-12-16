@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Christian Amsüss and the aiocoap contributors
+# SPDX-License-Identifier: MIT
+
+[broker."mqtt.devlol.org".topic]
+
+"aiocoap-tests/time" = "coap://localhost/time"
+"aiocoap-tests/whoami" = "coap://localhost/whoami"
