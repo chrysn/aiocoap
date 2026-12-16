@@ -379,18 +379,18 @@ class TestPeerControlledNumberSpace(unittest.TestCase):
     def test_option_number_beyond_16_bit_rejected(self):
         from aiocoap.numbers.optionnumbers import OptionNumber
 
-        before = len(OptionNumber._value2member_map_)
         # Option 65535 (empty), then delta 1 -> 65536
         message = (
             bytes((0x40, 0x01, 0x00, 0x00)) + bytes((0xE0, 0xFE, 0xF2)) + bytes((0x10,))
         )
         with self.assertRaises(ValueError):
             aiocoap.Message.decode(message)
+        before = len(OptionNumber._value2member_map_)
         # Many accumulated deltas must not create members beyond 16 bit either
         message = bytes((0x40, 0x01, 0x00, 0x00)) + bytes((0xE0, 0xFE, 0xF2)) * 5
         with self.assertRaises(ValueError):
             aiocoap.Message.decode(message)
-        self.assertLessEqual(len(OptionNumber._value2member_map_) - before, 1)
+        self.assertEqual(len(OptionNumber._value2member_map_), before)
         self.assertNotIn(65536, OptionNumber._value2member_map_)
 
     def test_option_number_at_16_bit_limit_accepted(self):
