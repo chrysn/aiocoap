@@ -369,3 +369,47 @@ class TestMessageOptionConstruction(unittest.TestCase):
 
         new_two = new_one.copy(uri="coap://some-host/some/path")
         self.assertEqual(new_two.opt.uri_path, ("some", "path"))
+
+
+class TestPeerControlledNumberSpace(unittest.TestCase):
+    """Option numbers and Content-Format values are 16 bit; values from the
+    peer beyond that must not be turned into (process-wide cached) enum
+    members."""
+
+    def test_option_number_beyond_16_bit_rejected(self):
+        from aiocoap.numbers.optionnumbers import OptionNumber
+
+        before = len(OptionNumber._value2member_map_)
+        # Option 65535 (empty), then delta 1 -> 65536
+        message = (
+            bytes((0x40, 0x01, 0x00, 0x00)) + bytes((0xE0, 0xFE, 0xF2)) + bytes((0x10,))
+        )
+        with self.assertRaises(ValueError):
+            aiocoap.Message.decode(message)
+        # Many accumulated deltas must not create members beyond 16 bit either
+        message = bytes((0x40, 0x01, 0x00, 0x00)) + bytes((0xE0, 0xFE, 0xF2)) * 5
+        with self.assertRaises(ValueError):
+            aiocoap.Message.decode(message)
+        self.assertLessEqual(len(OptionNumber._value2member_map_) - before, 1)
+        self.assertNotIn(65536, OptionNumber._value2member_map_)
+
+    def test_option_number_at_16_bit_limit_accepted(self):
+        message = bytes((0x40, 0x01, 0x00, 0x00)) + bytes((0xE0, 0xFE, 0xF2))
+        decoded = aiocoap.Message.decode(message)
+        self.assertEqual([int(n) for n in decoded.opt._options], [65535])
+
+    def test_content_format_beyond_16_bit_rejected(self):
+        from aiocoap.numbers.contentformat import ContentFormat
+
+        before = len(ContentFormat._value2member_map_)
+        # Option 12, length 3, value 0x010000
+        message = bytes((0x40, 0x01, 0x00, 0x00, 0xC3, 0x01, 0x00, 0x00))
+        with self.assertRaises(ValueError):
+            aiocoap.Message.decode(message)
+        self.assertNotIn(65536, ContentFormat._value2member_map_)
+        self.assertEqual(len(ContentFormat._value2member_map_), before)
+
+    def test_content_format_16_bit_accepted(self):
+        message = bytes((0x40, 0x01, 0x00, 0x00, 0xC2, 0xFF, 0xFF))
+        decoded = aiocoap.Message.decode(message)
+        self.assertEqual(decoded.opt.content_format, 65535)
