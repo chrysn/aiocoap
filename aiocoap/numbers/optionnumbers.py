@@ -71,7 +71,10 @@ class OptionNumber(ExtensibleIntEnum):
     def __add__(self, delta):
         """Addition makes sense on these due to the delta encoding in CoAP
         serialization"""
-        return type(self)(int(self) + delta)
+        sum_value = int(self) + delta
+        if sum_value > 0xFFFF:
+            raise ValueError("Accumulated option out of range")
+        return type(self)(sum_value)
 
     def is_critical(self):
         return self & 0x01 == 0x01
