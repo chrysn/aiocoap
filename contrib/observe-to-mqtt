@@ -1,0 +1,136 @@
+#!/usr/bin/env -S pipx run
+# SPDX-FileCopyrightText: Christian Amsüss and the aiocoap contributors
+# SPDX-License-Identifier: MIT
+
+# /// script
+# requires-python = ">= 3.11"
+# dependencies = [
+#   "aiocoap @ git+https://codeberg.org/aiocoap/aiocoap",
+#   "aiomqtt >= 2.5.1, < 3"
+# ]
+# ///
+
+"""A tool that takes a list of CoAP URIs, observes them (falling back to
+polling guided by Max-Age), and publishes them as MQTT topics.
+
+This is a rather minimal tool, aimed to explore applicability and pitfalls
+rather than to provide a complete solution.
+
+It currently does not aim for pretty errors, graceful degradation (currently
+the program prefers to err out rather than to notify some monitoring that a
+particular broker is unavailable) or run-time reconfiguration -- those would be
+on the path fro being a script provided with aiocoap to a standalone tool.
+
+It also has no conversion (CoAP payloads are dumped as bytes, no attempt to
+turn numbers expressed in CBOR into numbers, CBOR into JSON, or to annotate
+data with its media type); usage experience will show whether that needs to be
+added.
+"""
+
+import argparse
+import asyncio
+import logging
+from pathlib import Path
+import sys
+import tomllib
+
+import aiocoap, aiocoap.meta
+from aiocoap.util.cli import AsyncCLIDaemon
+from aiocoap.cli.common import (
+    add_verbosity_arguments,
+    set_up_logging,
+)
+import aiomqtt
+
+
+class Forwarder(AsyncCLIDaemon):
+    @staticmethod
+    def build_parser():
+        p = argparse.ArgumentParser(description=__doc__)
+        p.add_argument(
+            "--version", action="version", version="%(prog)s " + aiocoap.meta.version
+        )
+        p.add_argument(
+            "--min-max-age", type=int, help="Minimum time between polls", default=5
+        )
+        add_verbosity_arguments(p)
+        p.add_argument(
+            "uri_map",
+            help="TOML file describing a mapping from URIs to topics",
+            type=argparse.FileType(mode="rb"),
+        )
+
+        return p
+
+    def load_mapfile(self):
+        # Not the ideal error handling, but good enough / some glue code
+        # between parsers and argparse should probably be in std.
+        self.config = tomllib.load(self.opts.uri_map)
+
+    async def start(self):
+        p = self.build_parser()
+
+        self.opts = p.parse_args()
+        self.log = logging.getLogger("observe-to-mqtt")
+        set_up_logging(self.opts, [self.log])
+        self.load_mapfile()
+
+        # FIXME: add have client_context_from_arguments in aiocoap.cli.common,
+        # and through that add CoAP credentials
+        self.context = await aiocoap.Context.create_client_context()
+
+        # FIXME: would it be preferable to have just one task that waits/FIST_COMPLETED on all rather than a task per broker?
+        for broker, config in self.config["broker"].items():
+
+            async def task(broker, config):
+                try:
+                    await self.run_on_broker(broker, config)
+                except Exception:
+                    self.log.exception(
+                        "Critical error running on %s, stopping the process:", broker
+                    )
+                finally:
+                    # A full process is easier to monitor and restart than if
+                    # just a part of this failed (also, this almost certainly
+                    # indicates a bug or a misconfigured server).
+                    self.stop(1)
+
+            task = asyncio.create_task(
+                task(broker, config), name=f"publish-to-{broker}"
+            )
+
+    async def run_on_broker(self, broker, config):
+        async with aiomqtt.Client(broker) as mqtt_client:
+            await asyncio.wait(
+                [
+                    asyncio.create_task(
+                        self.run_on_resource(mqtt_client, topic, url),
+                        name=f"publish-to-{broker}-topic-{topic}",
+                    )
+                    for (topic, url) in config["topic"].items()
+                ],
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+
+    async def run_on_resource(self, mqtt_client, topic, url):
+        while True:
+            request = aiocoap.Message(code=aiocoap.GET, uri=url, observe=True)
+            request = self.context.request(request)
+            response = await request.response
+            await mqtt_client.publish(topic, payload=response.payload)
+            if not response.code.is_successful():
+                raise aiocoap.error.ResponseWrappingError(response)
+            async for response in request.observation:
+                if not response.code.is_successful():
+                    raise aiocoap.error.ResponseWrappingError(response)
+                await mqtt_client.publish(topic, payload=response.payload)
+            # default value in CoAP
+            max_age = 60 if response.opt.max_age is None else response.opt.max_age
+            await asyncio.sleep(max(max_age, self.opts.min_max_age))
+
+    async def shutdown(self):
+        await self.context.shutdown()
+
+
+if __name__ == "__main__":
+    Forwarder.sync_main()
