@@ -257,6 +257,11 @@ class ContentFormatOption(TypedOption):
 
     def decode(self, rawdata):
         as_integer = int.from_bytes(rawdata, "big")
+        # Content-Format is a 16 bit value (RFC 7252 section 12.3); ContentFormat
+        # instances are cached process-wide, so larger values must not be
+        # constructed from peer input.
+        if as_integer > 0xFFFF:
+            raise ValueError("Content-Format exceeds 16 bits")
         self._value = ContentFormat(as_integer)
 
     def _set_from_opt_value(self, value):
