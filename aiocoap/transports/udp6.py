@@ -6,7 +6,7 @@
 the asyncio DatagramProtocol.
 
 This implementation strives to be correct and complete behavior while still
-only using a single socket (or a few, if distinct addresses are confgiured);
+only using a single socket (or a few, if distinct addresses are configured);
 that is, to be usable for all kinds of multicast
 traffic, to support server and client behavior at the same time, and to work
 correctly even when multiple IPv6 and IPv4 (using V4MAPPED style addresses)

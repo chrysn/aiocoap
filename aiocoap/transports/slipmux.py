@@ -27,7 +27,7 @@ Usage example
 Client with physical hardware
 -----------------------------
 
-Assuming you have a constrained device that suports slipmux connected to a PC
+Assuming you have a constrained device that supports slipmux connected to a PC
 as ``/dev/ttyACM0``, you can run::
 
     $ aiocoap-client coap://ttyacm0.dev.alt/.well-known/core
