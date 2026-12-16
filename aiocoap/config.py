@@ -83,7 +83,7 @@ from .util.dataclass_data import LoadStoreClass
 # The concrete per-transport data classes are *not* part of the
 # aiocoap/transport/ files to avoid eagerly loading them. (And let's see, maybe
 # they rackup so many commonalities that it doesn't make sense to have them per
-# tranport anyway).
+# transport anyway).
 
 
 @dataclass

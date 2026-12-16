@@ -338,7 +338,7 @@ class MessageInterfaceSlipmux(interfaces.MessageInterface):
         return protocol
 
     def _get_immediately(self, remote: SlipmuxAddress) -> SlipmuxProtocol:
-        """Gets the relevant protcol, expecting that it is present (eg. when
+        """Gets the relevant protocol, expecting that it is present (eg. when
         sending, because the remote was just recognized, which would have
         started the connection)"""
         return self.__pool[remote]
@@ -367,7 +367,7 @@ class MessageInterfaceSlipmux(interfaces.MessageInterface):
             address = SlipmuxAddress(message.remote.hostinfo, self)
             # We have to connect now and await connection -- not just because
             # this gives us errors reasonably fast, but also because `.send` in
-            # the message interface is synchronus.
+            # the message interface is synchronous.
             await self._get(address)
             return address
 
