@@ -33,13 +33,14 @@ steps:
   env:
     # small enough, widespread, and has busybox iproute
     image: docker.io/bash
+    # for two reasons:
+    # a) reuse is very sensitive to files being created and
+    #    deleted while it's running (eg. by builders, so we need to run it
+    #    before most of the Python steps), and
+    # b) this way we don't need to annotate `envvars` and trick it into not
+    #    interpreting the extra lines inside this file.
+    depends_on: [reuse]
     commands:
-      # make reuse checks happy
-      # REUSE-IgnoreStart
-      - "echo '# SPDX-FileCopyrightText: NONE' > envvars"
-      - "echo '# SPDX-License-Identifier: MIT' >> envvars"
-      # REUSE-IgnoreEnd
-
       - echo export FORCE_COLOR=1 >> envvars
       # Using IPv4 while Codeberg's woodpecker has no IPv6 route, but
       # generally, the IPv6 default interface is usually also the IPv4 default
@@ -209,11 +210,8 @@ steps:
       - ruff check aiocoap
 
   reuse:
-    image: python:3
-    depends_on: [env]
+    image: fsfe/reuse:latest
     commands:
-      - . ./envvars
-      - pip install reuse
       - reuse lint
 
   doc:
