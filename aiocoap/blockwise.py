@@ -7,7 +7,7 @@
 from collections.abc import Awaitable, Callable
 
 from . import numbers
-from .error import ConstructionRenderableError
+from .error import ConstructionRenderableError, RequestEntityTooLarge
 from .message import Message
 from .numbers import codes
 from .numbers.optionnumbers import OptionNumber
@@ -64,12 +64,16 @@ class Block1Spool:
             numbers.TransportTuning().MAX_TRANSMIT_WAIT, limit
         )
 
-    def feed_and_take(self, req: Message) -> Message:
+    def feed_and_take(self, req: Message, size_limit=None) -> Message:
         """Assemble the request into the spool. This either produces a
         reassembled request message, or raises either a Continue or a Request
         Entity Incomplete exception.
 
-        Requests without block1 are simply passed through."""
+        Requests without block1 are simply passed through.
+
+        If a size limit is set, and that size is exceeded by a message that
+        still has the More bit set, an error is raised and the state
+        discarded."""
 
         if req.opt.block1 is None:
             return req
@@ -88,7 +92,11 @@ class Block1Spool:
                 raise IncompleteException from None
 
         if req.opt.block1.more:
-            raise ContinueException(req.opt.block1)
+            if size_limit is not None and len(req.payload) > size_limit:
+                del self._assemblies[block_key]
+                raise RequestEntityTooLarge
+            else:
+                raise ContinueException(req.opt.block1)
         else:
             return self._assemblies[block_key]
             # which happens to carry the last block's block1 option
