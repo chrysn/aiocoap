@@ -210,11 +210,8 @@ steps:
       - ruff check aiocoap
 
   reuse:
-    image: python:3
+    image: fsfe/reuse:latest
     commands:
-      # Not running envvars as that'd be circular, but it seems to not even do
-      # color.
-      - pip install reuse
       - reuse lint
 
   doc:
