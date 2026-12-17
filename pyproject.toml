@@ -126,6 +126,7 @@ aiocoap = ["aiocoap/", ".tox/*/lib/*/site-packages/aiocoap/", "/lib/*/site-packa
 [tool.codespell]
 ignore-words-list = [
     "EDN",
+    "edn",
     "AFAIR", # As Far As I Remember
     ]
 

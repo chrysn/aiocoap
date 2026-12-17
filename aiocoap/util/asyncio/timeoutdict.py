@@ -24,7 +24,8 @@ class TimeoutDict(Generic[K, V]):
         self.timeout = timeout
         """Timeout set on any access
 
-        This can be changed at runtime, but changes only take effect """
+        This can be changed at runtime, but changes only take effect after the
+        next timeout."""
 
         self._items: dict[K, V] = {}
         """The actual dictionary"""

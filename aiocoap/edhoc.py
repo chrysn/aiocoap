@@ -200,7 +200,7 @@ class GreaseSettings:
         """Increment the likelihood of using own grease from the remaining
         incoming EAD items (after processable items have been removed).
 
-        This implementes the SHOULD of I-D.ietf-lake-edhoc-grease-01 Section 2.2."""
+        This implements the SHOULD of I-D.ietf-lake-edhoc-grease-01 Section 2.2."""
         if len(eads):
             print(f"Found EAD items {eads}, going to 100%")
             self.bits = 0

@@ -287,7 +287,7 @@ def _load(value, fieldtype, keyprefix, depth_limit, basefile):
 
         # FIXME:
         # - For lists and dicts, evaluate items (can be deferred until we actually have any)
-        # - Special treatment for bytes: Accept {"acii": "hello"} and {"hex": "001122"}
+        # - Special treatment for bytes: Accept {"ascii": "hello"} and {"hex": "001122"}
         # - Special treatment for Path (probably with new filename argument)
         # - In union handling, support multiple, possibly fanning out by disambiguator keys?
 

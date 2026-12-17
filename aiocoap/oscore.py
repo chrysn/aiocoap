@@ -1850,7 +1850,7 @@ class FilesystemSecurityContext(
         # it, but making this small means that it'll fail when the system is
         # under load and time passes just inside the code.
         #
-        # As this is a very unlikely unhappy path (some othe process is sitting
+        # As this is a very unlikely unhappy path (some other process is sitting
         # on the same lock file), we can afford a 1s delay in showing the error.
         try:
             self.lockfile.acquire(timeout=1)
