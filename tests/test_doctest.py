@@ -69,7 +69,9 @@ def _load_tests():
                         print(f[1])
                         raise RuntimeError("Doctest failed (see above)")
                     for e in result.errors:
-                        raise e
+                        raise RuntimeError(
+                            f"Failure running tests on {e[0]}. Traceback:\n{e[1]}"
+                        )
 
                 globals()["test_%03d" % i] = test
 
