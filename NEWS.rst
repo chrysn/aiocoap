@@ -2,6 +2,70 @@
   :copyright: SPDX-FileCopyrightText: Christian Amsüss
   :copyright: SPDX-License-Identifier: MIT
 
+Unreleased
+----------
+
+Security changes
+~~~~~~~~~~~~~~~~
+
+* EDHOC now respects the CRED_BY_VALUE item.
+
+  This means that a server or client will now transmit their own credential by value when requested by the peer.
+  Those credentials are generally not confidential (their corresponding key is), and usually sent unconditionally by most other protocols.
+
+New features
+~~~~~~~~~~~~
+
+* Selected transports and per-transport settings (such as to-be-bound ports) can now be configured through the `config <https://aiocoap.readthedocs.io/en/latest/module/aiocoap.config.html>`_ module or the command-line tools' ``--server-config`` argument.
+  * In particular, this allows binding to multiple explicit IP addresses and ports (rather than only one or the wildcard address).
+* CoAP over serial (`"slipmux" <https://datatracker.ietf.org/doc/html/draft-bormann-t2trg-slipmux-03>`_) is now supported.
+* In EDHOC, GREASE is now applied according to the recommended pattern.
+* Link format parsing now accepts bytes in addition to strings.
+
+Fixes
+~~~~~
+
+* The Resource Directory now also accepts ``proxy=yes`` (as per `the draft <https://www.ietf.org/archive/id/draft-amsuess-core-resource-directory-extensions-11.html#name-registration>`_) over the still-accepted proprietary ``proxy=on`` argument.
+* Uri-Path-Abbrev is now also usable with the Resource Directory.
+
+Changes
+~~~~~~~
+
+* CLI tools now use more consistent ``--verbose`` / ``--quiet`` flags,
+  potentially changing the shown levels for some settings.
+
+* Deprecation warnings raised by aiocoap now use their own type rather than Python's ``DeprecationWarning``,
+  as the latter are ignored by default.
+* The order of transports in ``create_client_context`` / ``create_server_transport()`` or ``AIOCOAP_CLIENT_TRANSPORT`` / ``AIOCOAP_SERVER_TRANSPORT`` is now ignored.
+  No known behavioral changes result from this for funtional configurations.
+
+* ``AI_ADDRCONFIG`` is no longer used internally to avoid connection failures in exotic setups.
+  While this might alter the DNS requests sent by IPv4-only systems,
+  it is assumed to be merely a now-missed optimization,
+  as aiocoap's `own mechanism <https://aiocoap.readthedocs.io/en/latest/module/aiocoap.util.asyncio.getaddrinfo_addrconfig.html>`_ exceeds the functionality of the removed flag.
+
+* Logging and error messages were extended to help debug more situations.
+
+Deprecations
+~~~~~~~~~~~~
+
+* Transport hints:
+  - REQUEST_TIMEOUT and MULTICAST_REQUEST_TIMEOUT have been deprecated (they have long been unused; users should `asyncio.timout(…) <https://docs.python.org/3/library/asyncio-task.html#asyncio.timeout>`_ instead)
+* ``TokenInterface.fill_or_recognize_remote`` at the message interface has been deprecated in favor of separate functions,
+  as has been done in the ``RequestInterface``.
+
+Compatibility and packaging
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Support for Python 3.10 was dropped.
+* Python deprecations on old async idioms were followed, enhancing future compatibility.
+* Build system was switched from setuptools to hatchling.
+
+Examples / contrib
+~~~~~~~~~~~~~~~~~~
+
+* A tool that publishes CoAP resources into MQTT has been added ("observe-to-mqtt``).
+
 Version 0.4.17
 --------------
 
