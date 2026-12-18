@@ -42,6 +42,7 @@ from aiocoap.numbers import CHANGED, CONTENT, FETCH, GET, POST, UNAUTHORIZED
 from aiocoap.util import Sentinel, cryptography_additions, deprecation_getattr
 
 from . import credentials
+from .optiontypes import NonwrappingPseudoObserve
 from .util import DeprecationWarning
 
 # Logger through which log events from cryptographic operations (both inside
@@ -1430,7 +1431,9 @@ class CanUnprotect(BaseSecurityContext):
                 # detection. Note that neither -1 nor high (>3 byte) sequence
                 # numbers can be serialized in the Observe option, but they are
                 # in this implementation accepted for passing around.
-                unprotected_message.opt.observe = -1 if seqno is None else seqno
+                unprotected_message.opt.observe = NonwrappingPseudoObserve(
+                    -1 if seqno is None else seqno
+                )
 
         _alglog.debug(
             "Unprotecting succeeded, yielding plaintext %s and request_id %s",

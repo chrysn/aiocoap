@@ -59,6 +59,7 @@ from .credentials import CredentialsMap
 from .message import Message
 from .messagemanager import MessageManager
 from .numbers import CONTINUE, INTERNAL_SERVER_ERROR, NOT_FOUND, SHUTDOWN_TIMEOUT
+from .optiontypes import NonwrappingPseudoObserve
 from .pipe import Pipe, error_to_message, run_driving_pipe
 from .tokenmanager import TokenManager
 from .util import DeprecationWarning
@@ -777,15 +778,24 @@ class Request(interfaces.Request, BaseUnicastRequest):
                 v2 = next_event.message.opt.observe
                 t2 = time.time()
 
-                is_recent = (
-                    (v1 < v2 and v2 - v1 < 2**23)
-                    or (v1 > v2 and v1 - v2 > 2**23)
-                    or (
-                        t2
-                        > t1
-                        + self._pipe.request.transport_tuning.OBSERVATION_RESET_TIME
+                if isinstance(v1, NonwrappingPseudoObserve):
+                    # Those just don't wrap -- they have a domain large enough
+                    # to just have monotonous values. (Might need revisiting
+                    # with KUDOS, but that might just encode more complex
+                    # NonwrappingPseudoObserve values).
+
+                    v2 = next_event.message.opt.observe
+                    is_recent = v1 < v2
+                else:
+                    is_recent = (
+                        (v1 < v2 and v2 - v1 < 2**23)
+                        or (v1 > v2 and v1 - v2 > 2**23)
+                        or (
+                            t2
+                            > t1
+                            + self._pipe.request.transport_tuning.OBSERVATION_RESET_TIME
+                        )
                     )
-                )
                 if is_recent:
                     t1 = t2
                     v1 = v2
