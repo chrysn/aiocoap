@@ -38,7 +38,7 @@ Errors and documentation
 Packaging
 ~~~~~~~~~
 
-* Citation data is now provided in [citation file format](https://citation-file-format.github.io/).
+* Citation data is now provided in `citation file format <https://citation-file-format.github.io/>`_.
 
 * ``setup.py`` was removed; this was not used any more in any workflow but providing citation data.
 
