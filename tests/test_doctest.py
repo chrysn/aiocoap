@@ -4,6 +4,7 @@
 
 import doctest
 import importlib
+import unittest
 import aiocoap.defaults
 import os
 import sys
@@ -28,40 +29,28 @@ def _load_tests():
             if f != "__init__.py":
                 parts.append(Path(f).stem)
             p = ".".join(parts)
-            if (
-                "oscore" in p or "edhoc" in p
-            ) and aiocoap.defaults.oscore_missing_modules():
-                continue
-            if (
-                "cryptography_additions" in p
-                and aiocoap.defaults.oscore_missing_modules()
-            ):
-                continue
-            if p.endswith(".ws") and aiocoap.defaults.ws_missing_modules():
-                continue
-            if (
-                "resourcedirectory" in p
-                or "fileserver" in p
-                or p in ("aiocoap.cli.rd", "aiocoap.util.linkformat")
-                and aiocoap.defaults.linkheader_missing_modules()
-            ):
-                continue
-            if (
-                p in ("aiocoap.util.prettyprint", "aiocoap.util.linkformat_pygments")
-                and aiocoap.defaults.prettyprint_missing_modules()
-            ):
-                continue
+
+            skip_reasons = []
+
+            if "oscore" in p or "edhoc" in p:
+                skip_reasons.extend(aiocoap.defaults.oscore_missing_modules())
+            if "cryptography_additions" in p:
+                skip_reasons.extend(aiocoap.defaults.oscore_missing_modules())
+            if p.endswith(".ws"):
+                skip_reasons.extend(aiocoap.defaults.ws_missing_modules())
+            if p in ("aiocoap.util.prettyprint", "aiocoap.util.linkformat_pygments"):
+                skip_reasons.extend(aiocoap.defaults.prettyprint_missing_modules())
             if (
                 p in ("aiocoap.util.pyodide_websockets",)
                 and not aiocoap.defaults.is_pyodide
             ):
-                continue
-            if (
-                p in ("aiocoap.transports.slipmux",)
-                and aiocoap.defaults.slipmux_missing_modules()
-            ):
-                continue
+                skip_reasons.append("running in pyodide")
+            if p in ("aiocoap.transports.slipmux",):
+                skip_reasons.extend(aiocoap.defaults.slipmux_missing_modules())
 
+            @unittest.skipIf(
+                skip_reasons, f"Missing preconditions: {', '.join(skip_reasons)}"
+            )
             def test(p=p):
                 module = importlib.import_module(p)
                 result = doctest.testmod(module)
