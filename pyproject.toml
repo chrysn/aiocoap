@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 [build-system]
-requires = [ "setuptools >= 77.0" ]
-build-backend = "setuptools.build_meta"
+requires = [ "hatchling >= 1.32, < 2" ]
+build-backend = "hatchling.build"
  
 [project]
 name = "aiocoap"
@@ -86,14 +86,9 @@ all = [
     "cbor2 < 5.8", "pygments", "cbor-diag", "colorlog",
 ]
 
-[tool.setuptools.dynamic]
-version = { attr = "aiocoap.meta.version" }
-
-[tool.setuptools.packages.find]
-where = [ "." ]
-# It's unclear why, but in some environments including aiocoap included also
-# its submodules, in others it didn't. Listing both is safe for both.
-include = [ "aiocoap", "aiocoap.*" ]
+[tool.hatch.version]
+path = "aiocoap/meta.py"
+pattern = "version = \"(?P<version>.*)\""
 
 [[tool.mypy.overrides]]
 module = [
@@ -171,12 +166,3 @@ ignore = [
 # tools; same for BLE001 unspecific exception catching.
 "aiocoap/cli/*" = ["LOG015", "BLE001"]
 "aiocoap/util/cli.py" = ["LOG015"]
-
-[tool.pytest.ini_options]
-# It's rather hard to convince setuptools to do out-of-source builds, and the
-# temporary ./aiocoap-{version}/ copy that setuptools creates during
-# build_sdist can easily upset concurrent pytest runs -- so we restrict
-# manually where pytest even looks.
-testpaths = [
-    "tests",
-]
