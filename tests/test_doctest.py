@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 import doctest
+import importlib
 import aiocoap.defaults
 import os
 import sys
@@ -60,20 +61,15 @@ def _load_tests():
                 and aiocoap.defaults.slipmux_missing_modules()
             ):
                 continue
-            for t in doctest.DocTestSuite(p):
-                i += 1
 
-                def test(t=t):
-                    result = t.run()
-                    for f in result.failures:
-                        print(f[1])
-                        raise RuntimeError("Doctest failed (see above)")
-                    for e in result.errors:
-                        raise RuntimeError(
-                            f"Failure running tests on {e[0]}. Traceback:\n{e[1]}"
-                        )
+            def test(p=p):
+                module = importlib.import_module(p)
+                result = doctest.testmod(module)
 
-                globals()["test_%03d" % i] = test
+                if result.failed != 0:
+                    raise RuntimeError("doctests failed, see error in stdout")
+
+            globals()[f"test_{p}"] = test
 
 
 _load_tests()
