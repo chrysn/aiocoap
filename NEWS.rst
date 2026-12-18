@@ -2,8 +2,8 @@
   :copyright: SPDX-FileCopyrightText: Christian Amsüss
   :copyright: SPDX-License-Identifier: MIT
 
-Unreleased
-----------
+Version 0.4.18
+--------------
 
 Security changes
 ~~~~~~~~~~~~~~~~
@@ -58,6 +58,7 @@ Compatibility and packaging
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * Support for Python 3.10 was dropped.
+* Support for Python 3.15 was added by adjusting the handling of doctests (no other changes needed).
 * Python deprecations on old async idioms were followed, enhancing future compatibility.
 * Build system was switched from setuptools to hatchling.
 
