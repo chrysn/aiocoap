@@ -8,6 +8,23 @@ CoAP API design notes
 This documentation chapter is not a full-fledged guide yet;
 rather, it highlights some points of how CoAP is expressed in aiocoap.
 
+* Resource limitation:
+
+  Even though designed for `capable systems`_, this library aims to be conservative about local resources.
+  Comprehensive tests ensure that no resources linger during an orderly shutdown, assisted by the garbage collector
+  (although doing without the GC would be great, and many data structures use suitable weakref mechanisms).
+
+  CPU use of an application is aspired to be proportional to the network traffic,
+  and memory use should have a constant upper bound independent of the application.
+  Please report violations thereof on the `issue tracker`_.
+
+  Note that this requires the collaboration of the application.
+  In particular, if unauthenticated uses may create arbitrarily many :class:`aiocoap.resource.Resource` instances,
+  the library's mechanisms are easily defeated.
+
+.. _`capable systems`: https://www.ietf.org/archive/id/draft-ietf-iotops-7228bis-10.html#section-2.1-6.2.1
+.. _`issue tracker`: https://github.com/chrysn/aiocoap/issues
+
 * Library as a proxy:
 
   A CoAP library and API can, to some extent, be viewed

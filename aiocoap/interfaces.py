@@ -381,6 +381,22 @@ class Resource(metaclass=abc.ABCMeta):
     """Interface that is expected by a :class:`.protocol.Context` to be present
     on the serversite, which renders all requests to that context."""
 
+    MAX_BLOCK1_SPOOL_ITEMS = 10
+    """Maximum number of incomplete Block1 requests that are retained until timed out."""
+    MAX_BLOCK2_CACHE_ITEMS = 10
+    """Maximum number of rendered Block2 responses that are reatined until timed out."""
+
+    MAX_BLOCK1_BODY_SIZE = 1024 * 1024
+    """Maximum size of that will be retained to assemble into a Block1
+    request.
+
+    (The actual request may be up to a single request's payload beyond what is
+    retained).
+
+    When set on the :class:`OscoreSiteWrapper` resource, this is
+    MAX_UNFRAGMENTED_SIZE; resource that are only accessible to authenticated
+    clients may set this to a larger value."""
+
     def __init__(self):
         super().__init__()
 
@@ -392,8 +408,8 @@ class Resource(metaclass=abc.ABCMeta):
 
         from .blockwise import Block1Spool, Block2Cache
 
-        self._block1 = Block1Spool()
-        self._block2 = Block2Cache()
+        self._block1 = Block1Spool(self.MAX_BLOCK1_SPOOL_ITEMS)
+        self._block2 = Block2Cache(self.MAX_BLOCK2_CACHE_ITEMS)
 
     @abc.abstractmethod
     async def render(self, request):
@@ -431,7 +447,7 @@ class Resource(metaclass=abc.ABCMeta):
         req = pipe.request
 
         if await self.needs_blockwise_assembly(req):
-            req = self._block1.feed_and_take(req)
+            req = self._block1.feed_and_take(req, size_limit=self.MAX_BLOCK1_BODY_SIZE)
 
             # Note that unless the lambda gets called, we're not fully
             # accessing req any more -- we're just looking at its block2
