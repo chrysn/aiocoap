@@ -5,8 +5,58 @@
 Version 0.4.18
 --------------
 
-Security changes
-~~~~~~~~~~~~~~~~
+A version 0.4.18b1 was released before 0.4.18, including all but the security fixes.
+
+Security fixes
+~~~~~~~~~~~~~~
+
+This release contains the fix for a security bug that defeat a security protocol's guarantees:
+
+* In OSCORE, an attacker that can intercept messages could replay old notification to an observer.
+
+  The CoAP Observe mechanism for resets of sequence number checking (a timeout of 128 seconds),
+  which is inapplicable to OSCORE (having its own 40-bit sequence numbers that do not wrap),
+  was applied without distinguishing between the regular and the OSCORE case.
+  Consequently, an old notification could be sent to the client,
+  and was treated as fresh.
+
+  This was a breach in the freshness aspect of integrity protection:
+  while the attacker could not craft arbitrary responses,
+  they could select any of the previous notifications (identified by application context, or by metadata such as length)
+  and replay it.
+
+  Discovered by Travis Baldwin (`@w116tjb <https://github.com/w116tjb>`_).
+  Full issue at <https://github.com/chrysn/aiocoap/issues/434>.
+
+Beyond that, several denial-of-service attacks were fixed:
+
+* Option parsing used to be quadratic in time,
+  allowing attackers to block the CPU and keep it from responding to legitimate clients.
+
+  Reported by  Arpit Jain (`@arpitjain099 <https://github.com/arpitjain099>`_), and (later but independently) Moncef DIRAA (H4CK0ZCEF) as well as by Evgenios Gkritsis, University of Piraeus & Athena Research Center.
+  Full issue at <https://github.com/chrysn/aiocoap/issues/433>.
+
+* Delta decoding of option numbers used to produce values beyond 2¹⁶,
+  allowing attackers to take up memory long-term in subclasses of ``ExtensibleIntEnum`` beyond their expected limits.
+  The same unbounded memory use also affected values of Content-Format beyond its 16-bit range.
+
+  Reported by Alexandru-Ionut Jipa, and (later and more comprehensively) by Ugur Celik ([ucsurf](https://github.com/ucsurf));
+  full issue at <https://github.com/chrysn/aiocoap/issues/432>.
+
+* Spools for request payloads using the Block1 option was unbounded, allowing attackers to use up all memory.
+
+  The retained data is now limited per resource,
+  both in the number of spools and in their size.
+
+  The limit can be set per resource.
+
+  Caches of response data are limited likewise (but without a size limit, as that size is already limited by what the resource produces in responses).
+
+  Reported by Nir Yehoshua, Cipher Security Labs;
+  full issue at <https://github.com/chrysn/aiocoap/issues/431>.
+
+Security-related changes
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 * EDHOC now respects the CRED_BY_VALUE item.
 
@@ -45,6 +95,12 @@ Changes
   as aiocoap's `own mechanism <https://aiocoap.readthedocs.io/en/latest/module/aiocoap.util.asyncio.getaddrinfo_addrconfig.html>`_ exceeds the functionality of the removed flag.
 
 * Logging and error messages were extended to help debug more situations.
+
+* Limits to block-wise transfer were introduced to avoid DoS attacks.
+
+  Resources with positive ``needs_blockwise_transfer()`` that need more than 10 simultaneous clients running on it,
+  or more than 10MiB of size in Block1 mode,
+  need to adjust the resources block parameters.
 
 Deprecations
 ~~~~~~~~~~~~
