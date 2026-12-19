@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 import copy
+import timeit
 
 import aiocoap
 import aiocoap.optiontypes
@@ -165,6 +166,24 @@ class TestMessage(unittest.TestCase):
         self.assertRaises(
             aiocoap.error.UnparsableMessage, aiocoap.Message.decode, rawdata5
         )  # message with option that is not actually there
+
+    def test_decode_linear(self):
+        from timeit import timeit
+        import secrets
+
+        factor = 100
+        short = b"\x40\x01\x00\x00\x10" + b"\x00" * 10000 + b"\xffEND"
+        long = b"\x40\x01\x00\x00\x10" + b"\x00" * 10000 * factor + b"\xffEND"
+        # Guard against shenanigans of pre-built interned byte strings, in case
+        # the interpreter gets smarter.
+        short += secrets.token_bytes(4)
+        long += secrets.token_bytes(4)
+        time_short = timeit(lambda: aiocoap.Message.decode(short), number=4)
+        time_long = timeit(lambda: aiocoap.Message.decode(long), number=4)
+        self.assertTrue(
+            time_long < time_short * factor**1.5,
+            "Decoding looks more like quadratic in time than like linear in time",
+        )
 
 
 class TestReadExtendedFieldValue(unittest.TestCase):

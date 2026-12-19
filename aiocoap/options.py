@@ -166,11 +166,14 @@ class Options:
         """Passed a CoAP message body after the token as rawdata, fill self
         with the options starting at the beginning of rawdata, an return the
         rest of the message (the body)."""
+
+        rawdata = memoryview(rawdata)
+
         option_number = OptionNumber(0)
 
         while rawdata:
             if rawdata[0] == 0xFF:
-                return rawdata[1:]
+                return rawdata[1:].tobytes()
             dllen = rawdata[0]
             delta = (dllen & 0xF0) >> 4
             length = dllen & 0x0F
@@ -180,7 +183,7 @@ class Options:
             option_number += delta
             if len(rawdata) < length:
                 raise UnparsableMessage("Option announced but absent")
-            option = option_number.create_option(decode=rawdata[:length])
+            option = option_number.create_option(decode=rawdata[:length].tobytes())
             self.add_option(option)
             rawdata = rawdata[length:]
         return b""
