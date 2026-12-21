@@ -26,7 +26,7 @@ This release contains the fix for a security bug that defeat a security protocol
   and replay it.
 
   Discovered by Travis Baldwin (`@w116tjb <https://github.com/w116tjb>`_).
-  Full issue at <https://github.com/chrysn/aiocoap/issues/434>.
+  Full issue at `#434 <https://github.com/chrysn/aiocoap/issues/434>`_.
 
 Beyond that, several denial-of-service attacks were fixed:
 
@@ -34,14 +34,14 @@ Beyond that, several denial-of-service attacks were fixed:
   allowing attackers to block the CPU and keep it from responding to legitimate clients.
 
   Reported by  Arpit Jain (`@arpitjain099 <https://github.com/arpitjain099>`_), and (later but independently) Moncef DIRAA (H4CK0ZCEF) as well as by Evgenios Gkritsis, University of Piraeus & Athena Research Center.
-  Full issue at <https://github.com/chrysn/aiocoap/issues/433>.
+  Full issue at `#433 <https://github.com/chrysn/aiocoap/issues/433>`_.
 
 * Delta decoding of option numbers used to produce values beyond 2¹⁶,
   allowing attackers to take up memory long-term in subclasses of ``ExtensibleIntEnum`` beyond their expected limits.
   The same unbounded memory use also affected values of Content-Format beyond its 16-bit range.
 
-  Reported by Alexandru-Ionut Jipa, and (later and more comprehensively) by Ugur Celik ([ucsurf](https://github.com/ucsurf));
-  full issue at <https://github.com/chrysn/aiocoap/issues/432>.
+  Reported by Alexandru-Ionut Jipa, and (later and more comprehensively) by Ugur Celik (`@ucsurf <https://github.com/ucsurf>`_).
+  Full issue at `#432 <https://github.com/chrysn/aiocoap/issues/432>`_.
 
 * Spools for request payloads using the Block1 option was unbounded, allowing attackers to use up all memory.
 
@@ -52,8 +52,8 @@ Beyond that, several denial-of-service attacks were fixed:
 
   Caches of response data are limited likewise (but without a size limit, as that size is already limited by what the resource produces in responses).
 
-  Reported by Nir Yehoshua, Cipher Security Labs;
-  full issue at <https://github.com/chrysn/aiocoap/issues/431>.
+  Reported by Nir Yehoshua, Cipher Security Labs.
+  Full issue at `#431 <https://github.com/chrysn/aiocoap/issues/431>`_.
 
 Security-related changes
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -67,7 +67,8 @@ New features
 ~~~~~~~~~~~~
 
 * Selected transports and per-transport settings (such as to-be-bound ports) can now be configured through the `config <https://aiocoap.readthedocs.io/en/latest/module/aiocoap.config.html>`_ module or the command-line tools' ``--server-config`` argument.
-  * In particular, this allows binding to multiple explicit IP addresses and ports (rather than only one or the wildcard address).
+
+  In particular, this allows binding to multiple explicit IP addresses and ports (rather than only one or the wildcard address).
 * CoAP over serial (`"slipmux" <https://datatracker.ietf.org/doc/html/draft-bormann-t2trg-slipmux-03>`_) is now supported.
 * In EDHOC, GREASE is now applied according to the recommended pattern.
 * Link format parsing now accepts bytes in addition to strings.
