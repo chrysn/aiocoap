@@ -10,6 +10,10 @@ import asyncio
 import unittest
 import aiocoap
 import aiocoap.defaults
+from aiocoap import optiontypes
+from aiocoap.transports import tcp
+
+from .common import tcp_disabled
 
 from .test_server import (
     WithTestServer,
@@ -156,3 +160,114 @@ class TestBlockwise(WithChunkyTestServer, WithClient):
             for x in self.handler
             if x.name != "coap-server"
         )
+
+
+@unittest.skipIf(tcp_disabled, "TCP disabled in environment")
+class TestBlock1ServerSizeTCP(WithClient):
+    """Tests that a Block1 transfer that starts with a BERT block (SZX 7, which
+    a TCP client sends before it has seen the server's CSM) continues at the
+    right offset when the server answers with a smaller block size.
+
+    The server is a minimal mock that acknowledges each Block1 request with a
+    fixed SZX, and answers 4.08 Request Entity Incomplete to any block that
+    does not start right where the previous one ended."""
+
+    # 3 BERT-sized blocks and a short one
+    payload = bytes(range(256)) * 14 + b"x" * 200
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+
+        self.mock_blocks = []
+        self.mock_body = b""
+        self.mock_szx = None
+        self.mock_writers = []
+        self.mock_server = await asyncio.start_server(
+            self._mock_handler, "127.0.0.1", 0
+        )
+        self.mock_port = self.mock_server.sockets[0].getsockname()[1]
+
+    async def asyncTearDown(self):
+        await super().asyncTearDown()
+        self.mock_server.close()
+        for writer in self.mock_writers:
+            writer.close()
+        await self.mock_server.wait_closed()
+
+    async def _mock_handler(self, reader, writer):
+        self.mock_writers.append(writer)
+        spool = b""
+        sent_csm = False
+        try:
+            while True:
+                data = await reader.read(4096)
+                if not data:
+                    return
+                spool += data
+                while True:
+                    size = tcp._extract_message_size(spool)
+                    if size is None or sum(size) > len(spool):
+                        break
+                    msg = tcp._decode_message(spool[: sum(size)])
+                    spool = spool[sum(size) :]
+                    if msg.code.is_signalling():
+                        continue
+
+                    # Only announcing capabilities after the first request
+                    # makes sure the client sends its first block as BERT.
+                    if not sent_csm:
+                        csm = aiocoap.Message(code=aiocoap.CSM)
+                        if self.mock_szx == 7:
+                            csm.opt.add_option(optiontypes.UintOption(2, 2048))
+                            csm.opt.add_option(optiontypes.UintOption(4, 0))
+                        writer.write(tcp._serialize(csm))
+                        sent_csm = True
+
+                    block1 = msg.opt.block1
+                    self.mock_blocks.append((block1.block_number, block1.size_exponent))
+                    if block1.start == len(self.mock_body):
+                        self.mock_body += msg.payload
+                        response = aiocoap.Message(
+                            code=aiocoap.CONTINUE if block1.more else aiocoap.CHANGED,
+                            _token=msg.token,
+                            block1=(block1.block_number, block1.more, self.mock_szx),
+                        )
+                    else:
+                        response = aiocoap.Message(
+                            code=aiocoap.REQUEST_ENTITY_INCOMPLETE, _token=msg.token
+                        )
+                    writer.write(tcp._serialize(response))
+        finally:
+            writer.close()
+
+    async def _upload(self, szx):
+        self.mock_szx = szx
+        request = aiocoap.Message(
+            code=aiocoap.POST,
+            uri="coap+tcp://127.0.0.1:%d/upload" % self.mock_port,
+            payload=self.payload,
+        )
+        return await self.client.request(request).response
+
+    async def test_bert_answered_with_szx6(self):
+        """The first BERT block is acknowledged with SZX 6: both count in
+        units of 1024 bytes, so the next block is number 1."""
+        response = await self._upload(6)
+        self.assertEqual(response.code, aiocoap.CHANGED)
+        self.assertEqual(self.mock_body, self.payload)
+        self.assertEqual(self.mock_blocks, [(0, 7), (1, 6), (2, 6), (3, 6)])
+
+    async def test_bert_answered_with_szx5(self):
+        """The first BERT block is acknowledged with SZX 5: the offset of
+        1024 bytes is 2 blocks of 512 bytes."""
+        response = await self._upload(5)
+        self.assertEqual(response.code, aiocoap.CHANGED)
+        self.assertEqual(self.mock_body, self.payload)
+        self.assertEqual(self.mock_blocks, [(0, 7)] + [(n, 5) for n in range(2, 8)])
+
+    async def test_bert_answered_with_bert(self):
+        """Continuing in BERT when the server agrees to it"""
+        response = await self._upload(7)
+        self.assertEqual(response.code, aiocoap.CHANGED)
+        self.assertEqual(self.mock_body, self.payload)
+        self.assertEqual(self.mock_blocks, [(0, 7), (1, 7), (2, 7), (3, 7)])
