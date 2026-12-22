@@ -971,6 +971,11 @@ class BlockwiseRequest(BaseUnicastRequest, interfaces.Request):
             else:
                 block_cursor += 1
 
+            if size_exp == 7 and block1.size_exponent < 7:
+                # Block numbers at SZX 7 count in 1024-byte units, just like
+                # those at SZX 6, so stepping down to 6 does not scale.
+                size_exp = 6
+
             while block1.size_exponent < size_exp:
                 block_cursor *= 2
                 size_exp -= 1
