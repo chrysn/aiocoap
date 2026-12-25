@@ -6,6 +6,7 @@ import abc
 import collections
 import warnings
 
+from . import error
 from .numbers.contentformat import ContentFormat
 from .util import DeprecationWarning
 
@@ -60,7 +61,12 @@ class StringOption(OptionType):
         return rawdata
 
     def decode(self, rawdata):
-        self.value = rawdata.decode("utf-8")
+        try:
+            self.value = rawdata.decode("utf-8")
+        except UnicodeDecodeError as e:
+            raise error.UnparsableMessage(
+                "Invalid UTF-8 in string option %d" % self.number
+            ) from e
 
     def __str__(self):
         return self.value

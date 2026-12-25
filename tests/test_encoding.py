@@ -167,6 +167,13 @@ class TestMessage(unittest.TestCase):
             aiocoap.error.UnparsableMessage, aiocoap.Message.decode, rawdata5
         )  # message with option that is not actually there
 
+    def test_decode_invalid_utf8_string_option(self):
+        # Uri-Path (option 11) of length 1 containing a byte that is not UTF-8
+        rawdata = b"\x40\x01\x12\x34\xb1\xff"
+        self.assertRaises(
+            aiocoap.error.UnparsableMessage, aiocoap.Message.decode, rawdata
+        )
+
     def test_decode_linear(self):
         from timeit import timeit
         import secrets
