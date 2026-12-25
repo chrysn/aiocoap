@@ -8,8 +8,10 @@ are covered in test_server.TestServer.test_replacing_resource."""
 import asyncio
 
 import unittest
+from unittest import mock
 import aiocoap
 import aiocoap.defaults
+from aiocoap.blockwise import Block1Spool, IncompleteException
 
 from .test_server import (
     WithTestServer,
@@ -19,6 +21,30 @@ from .test_server import (
     BigResource,
     BasicTestingSite,
 )
+
+
+class TestBlock1Spool(unittest.TestCase):
+    def test_append_failure(self):
+        for error in (KeyError, ValueError):
+            with self.subTest(error=error):
+                request = mock.Mock()
+                request.opt.block1.block_number = 1
+                assembly = mock.Mock()
+                assembly._append_request_block.side_effect = error
+
+                spool = Block1Spool()
+                spool._assemblies = {"key": assembly}
+                with mock.patch(
+                    "aiocoap.blockwise._extract_block_key", return_value="key"
+                ):
+                    with self.assertRaises(IncompleteException) as raised:
+                        spool.feed_and_take(request)
+
+                self.assertEqual(
+                    raised.exception.to_message().code,
+                    aiocoap.REQUEST_ENTITY_INCOMPLETE,
+                )
+                assembly._append_request_block.assert_called_once_with(request)
 
 
 class BigChunkyResource(BigResource):
